@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Team | TODO: team name and members |
+| Team | Team Deadlock: Dax Savaliya, Dhyanaa Mistry, Shresth Singh |
 | Live site | <https://interncheck-khaki.vercel.app> |
 | Demo video | TODO: link |
 
