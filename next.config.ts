@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // Stops Next.js from writing AGENTS.md into the project.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Development logs would otherwise print what students paste into the scam checker.
+  logging: { serverFunctions: false },
   async headers() {
     return [
       {

@@ -106,7 +106,7 @@ export function PostEditor({ today }: { today: string }) {
     <div className="mt-6 space-y-8">
       {summary}
       <div className="rounded-lg border border-line bg-card p-4">
-        <ScreenshotReader useLabel="Fill the form" onUse={useScreenshotText} />
+        <ScreenshotReader label="Screenshot (optional)" useLabel="Fill the form" onUse={useScreenshotText} />
         <p role="status" className="text-sm font-medium">
           {filled}
         </p>

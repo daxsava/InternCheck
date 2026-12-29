@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOut } from "@/app/login/actions";
+import { SignOutButton } from "@/components/sign-out-button";
 import { getStudent } from "@/lib/session";
 
 export async function Header() {
@@ -17,12 +17,11 @@ export async function Header() {
           <Link href="/internships/new" className="py-2.5 hover:text-brand">
             Post
           </Link>
+          <Link href="/check" className="py-2.5 hover:text-brand">
+            Check
+          </Link>
           {student ? (
-            <form action={signOut}>
-              <button className="cursor-pointer py-2.5 hover:text-brand" title={`Signed in as ${student.name}`}>
-                Sign out
-              </button>
-            </form>
+            <SignOutButton name={student.name} />
           ) : (
             <Link href="/login" className="py-2.5 text-brand hover:text-brand-dark">
               Sign in

@@ -6,7 +6,7 @@ import { MAX_IMAGE_MB, readScreenshot } from "@/lib/ocr";
 type State = { step: "idle" | "ready" } | { step: "reading"; percent: number } | { step: "failed"; message: string };
 
 /** Picks a screenshot, reads it in the browser, and lets the student correct the text before using it. */
-export function ScreenshotReader({ useLabel, onUse }: { useLabel: string; onUse: (text: string) => void }) {
+export function ScreenshotReader({ label, useLabel, onUse }: { label: string; useLabel: string; onUse: (text: string) => void }) {
   const [state, setState] = useState<State>({ step: "idle" });
   const [text, setText] = useState("");
   const latest = useRef(0);
@@ -31,7 +31,7 @@ export function ScreenshotReader({ useLabel, onUse }: { useLabel: string; onUse:
   return (
     <div>
       <label htmlFor="screenshot" className="font-medium">
-        Screenshot (optional)
+        {label}
       </label>
       <p id="screenshot-hint" className="text-sm text-muted">
         It&apos;s read on your device and never uploaded. Hide any OTPs and account numbers first.

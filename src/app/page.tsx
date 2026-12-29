@@ -14,9 +14,14 @@ export default function Home() {
           Internships shared by PDEU students, checked for scams before you see them.
         </h1>
         <p className="mt-5 text-lg text-muted">Every post goes through our own scam detector first. It can miss things, so never pay to get an internship.</p>
-        <Link href="/internships" className="button mt-7">
-          Browse internships
-        </Link>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link href="/internships" className="button">
+            Browse internships
+          </Link>
+          <Link href="/check" className="button-quiet">
+            Check a message
+          </Link>
+        </div>
       </section>
       <section aria-labelledby="how">
         <h2 id="how" className="text-2xl font-bold">

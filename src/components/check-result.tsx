@@ -64,7 +64,7 @@ export function CheckSummary({ check, headingRef, children }: { check: ShownChec
           </ul>
         </>
       )}
-      <p className="mt-4 text-sm">{check.riskScore === null ? "Risk score: not enough text to score" : `Risk score: ${check.riskScore} out of 100`}</p>
+      <p className="mt-4 text-sm">{check.riskScore === null ? "Risk score: not enough text to score" : `Risk score from the wording alone: ${check.riskScore} out of 100`}</p>
       {children}
     </section>
   );

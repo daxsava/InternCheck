@@ -2,7 +2,7 @@
 
 import { hostOf, scanIdentifiers } from "./identifiers";
 import { isFreeEmail } from "./companies";
-import { MODEL_VERSION, THRESHOLDS, scoreText } from "./model";
+import { MODEL_VERSION, type ModelScore, THRESHOLDS, scoreText } from "./model";
 import type { Result } from "./labels";
 import { type CampusMatch, type RuleHit, runRules } from "./rules";
 
@@ -55,11 +55,16 @@ function missingDetails(post: PostInput): string[] {
   return missing;
 }
 
-function decide(modelText: string, hits: RuleHit[], missing: string[], shortTextHint: string): CheckResult {
-  const scored = scoreText(modelText);
-  const tooShort = scored.wordCount < MIN_WORDS;
-  const unfamiliar = !tooShort && scored.knownShare < THRESHOLDS.minKnownShare;
-  const readable = !tooShort && !unfamiliar;
+const isTooShort = (scored: ModelScore) => scored.wordCount < MIN_WORDS;
+const isReadable = (scored: ModelScore) => !isTooShort(scored) && scored.knownShare >= THRESHOLDS.minKnownShare;
+
+/** Uses the highest readable score among the texts. A post has one text. */
+function decide(modelTexts: string[], hits: RuleHit[], missing: string[], shortTextHint: string): CheckResult {
+  const all = modelTexts.map(scoreText);
+  const scored = all.filter(isReadable).sort((a, b) => b.score - a.score)[0] ?? all.at(-1)!;
+  const readable = isReadable(scored);
+  const tooShort = isTooShort(scored);
+  const unfamiliar = !tooShort && !readable;
   const score = readable ? scored.score : null;
 
   const needs = [...missing];
@@ -94,12 +99,20 @@ export function checkPost(post: PostInput, campusMatches: CampusMatch[] = []): C
   const hits = runRules({ texts: [text, post.feeReason ?? ""], post, campusMatches });
   const missing = missingDetails(post);
   const hint = "A longer description of the work, the team and how students are selected";
-  const check = decide(text, hits, missing, hint);
+  const check = decide([text], hits, missing, hint);
   // An empty description is already listed on its own.
   return isBlank(post.description) ? { ...check, missing: check.missing.filter((item) => item !== hint) } : check;
 }
 
-/** Checks a pasted message, or a conversation with the oldest message first. */
+/**
+ * Checks a pasted message, or a conversation with the oldest message first. It looks at the conversation
+ * as it stood after each message, so a harmless later message can never clear an earlier warning.
+ */
 export function checkMessages(messages: string[], campusMatches: CampusMatch[] = []): CheckResult {
-  return decide(messages.join("\n"), runRules({ texts: messages, campusMatches }), [], "More of the message, or the full conversation");
+  const stages = messages.map((_, i) => messages.slice(0, i + 1));
+  const hits = runRules({ texts: messages, campusMatches });
+  for (const texts of stages.slice(0, -1).reverse()) {
+    for (const hit of runRules({ texts })) if (!hits.some(({ id }) => id === hit.id)) hits.push(hit);
+  }
+  return decide(stages.map((texts) => texts.join("\n")), hits, [], "More of the message, or the full conversation");
 }
