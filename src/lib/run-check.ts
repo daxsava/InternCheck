@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { hasAllowedDomain, parseDomains } from "./auth-rules";
 import { type CheckResult, type PostInput, checkPost } from "./detector/decide";
 import { type CampusMatch, identifiersIn } from "./detector/rules";
 import type { Identifier } from "./detector/identifiers";
@@ -7,6 +8,11 @@ import type { Database, Json } from "./supabase/types";
 
 type Admin = SupabaseClient<Database>;
 export type PostStatus = Database["public"]["Enums"]["post_status"];
+
+/** College addresses belong to students and staff, so they are never listed, reported or flagged. */
+export function notCollegeEmail({ type, value }: Identifier): boolean {
+  return type !== "email" || !hasAllowedDomain(value, parseDomains(process.env.ALLOWED_EMAIL_DOMAINS));
+}
 
 /** What students have reported about these identifiers, and what the bot saw in other blocked posts. */
 export async function findCampusMatches(admin: Admin, identifiers: Identifier[], excludePost?: string): Promise<CampusMatch[]> {
@@ -42,7 +48,7 @@ export async function runPostCheck(admin: Admin, postId: string): Promise<PostCh
     chargesFee: post.charges_fee,
     feeReason: post.fee_reason ?? "",
   };
-  const identifiers = identifiersIn({ texts: [input.role, input.description, input.feeReason ?? ""], post: input });
+  const identifiers = identifiersIn({ texts: [input.role, input.description, input.feeReason ?? ""], post: input }).filter(notCollegeEmail);
   let check = checkPost(input, await findCampusMatches(admin, identifiers, postId));
   if (post.status === "hidden" && post.revision === post.hidden_revision) {
     const { data: reports, error: reportsError } = await admin.from("post_reports").select("type, amount, upi_id").eq("internship_id", postId).eq("round", post.times_hidden - 1);

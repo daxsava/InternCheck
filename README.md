@@ -26,7 +26,7 @@ It makes mistakes, so it never calls anything safe. See [Test results](#test-res
 - **Posting with a check.** Problems are explained, and the student can correct the post without retyping it.
 - **Scam checker** for pasted messages and screenshots. Later messages can be added, because many scams only ask for money at the end.
 - **"What happened?" steps** for students who clicked a link, shared an OTP or paid.
-- **Student reports.** Three different students reporting a post hides it. A UPI ID, phone number or link reported by three students counts as a strong danger sign everywhere.
+- **Student reports.** Three different students reporting a post hides it. A UPI ID, phone number, email address or link reported by three students counts as a strong danger sign everywhere.
 - **My posts**, where students can edit and recheck their own posts.
 - **Home page demo and game.** A scam chat is checked message by message, and visitors guess which of four messages are scams. The real detector gives every verdict.
 - **About the bot**, which shows the real test results and limits.

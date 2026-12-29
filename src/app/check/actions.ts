@@ -24,7 +24,7 @@ export async function checkMessagesAction(messages: string[]): Promise<Conversat
   }
 }
 
-export async function reportIdentifiersAction(input: { identifiers: { type: string; value: string }[]; scamType: string }): Promise<ReportOutcome> {
+export async function reportIdentifiersAction(input: { identifiers: { type: string; value: string }[]; typed: string; scamType: string }): Promise<ReportOutcome> {
   const student = await getStudent();
   if (!student) return { kind: "failed", message: SIGNED_OUT };
   try {

@@ -159,7 +159,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "charges_fee": "no"|"yes"|"not_sure","check_result": "SCAM"|"CANT_SAY"|"MIGHT_BE_SCAM"|"GOOD_TO_GO","identifier_type": "upi"|"phone"|"url","payment_stage": "before_interview"|"after_interview"|"after_offer"|"after_joining","post_status": "draft"|"live"|"needs_info"|"blocked"|"hidden","report_type": "asked_for_money"|"fake_company"|"wrong_details"|"asked_for_otp"|"other","scam_type": "fake_internship"|"payment_request"|"otp_or_bank_details"|"phishing_link"|"other","work_mode": "remote"|"onsite"|"hybrid"
+            "charges_fee": "no"|"yes"|"not_sure","check_result": "SCAM"|"CANT_SAY"|"MIGHT_BE_SCAM"|"GOOD_TO_GO","identifier_type": "upi"|"phone"|"url"|"email","payment_stage": "before_interview"|"after_interview"|"after_offer"|"after_joining","post_status": "draft"|"live"|"needs_info"|"blocked"|"hidden","report_type": "asked_for_money"|"fake_company"|"wrong_details"|"asked_for_otp"|"other","scam_type": "fake_internship"|"payment_request"|"otp_or_bank_details"|"phishing_link"|"other","work_mode": "remote"|"onsite"|"hybrid"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -275,7 +275,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "charges_fee": ["no", "yes", "not_sure"],"check_result": ["SCAM", "CANT_SAY", "MIGHT_BE_SCAM", "GOOD_TO_GO"],"identifier_type": ["upi", "phone", "url"],"payment_stage": ["before_interview", "after_interview", "after_offer", "after_joining"],"post_status": ["draft", "live", "needs_info", "blocked", "hidden"],"report_type": ["asked_for_money", "fake_company", "wrong_details", "asked_for_otp", "other"],"scam_type": ["fake_internship", "payment_request", "otp_or_bank_details", "phishing_link", "other"],"work_mode": ["remote", "onsite", "hybrid"]
+            "charges_fee": ["no", "yes", "not_sure"],"check_result": ["SCAM", "CANT_SAY", "MIGHT_BE_SCAM", "GOOD_TO_GO"],"identifier_type": ["upi", "phone", "url", "email"],"payment_stage": ["before_interview", "after_interview", "after_offer", "after_joining"],"post_status": ["draft", "live", "needs_info", "blocked", "hidden"],"report_type": ["asked_for_money", "fake_company", "wrong_details", "asked_for_otp", "other"],"scam_type": ["fake_internship", "payment_request", "otp_or_bank_details", "phishing_link", "other"],"work_mode": ["remote", "onsite", "hybrid"]
           }
         }
 } as const

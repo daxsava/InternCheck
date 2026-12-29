@@ -1,6 +1,6 @@
 /** Finds UPI IDs, emails, phone numbers and links in text, and normalises them. */
 
-export type IdentifierType = "upi" | "phone" | "url";
+export type IdentifierType = "upi" | "phone" | "email" | "url";
 
 export interface Identifier {
   type: IdentifierType;
@@ -115,11 +115,12 @@ export function findIdentifiers(text: string): FoundIdentifiers {
   return scanIdentifiers(text).found;
 }
 
-/** The identifiers students can report. Emails are not reportable. */
+/** The identifiers students can report. */
 export function reportableIdentifiers(found: FoundIdentifiers): Identifier[] {
   return [
     ...found.upi.map((value): Identifier => ({ type: "upi", value })),
     ...found.phone.map((value): Identifier => ({ type: "phone", value })),
+    ...found.email.map((value): Identifier => ({ type: "email", value })),
     ...found.url.map((value): Identifier => ({ type: "url", value })),
   ];
 }

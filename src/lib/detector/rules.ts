@@ -251,7 +251,7 @@ const CHAT_HOST = /^(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|t\.me|teleg
 
 // ---------------------------------------------------------------- Campus reports
 
-const TYPE_LABEL: Record<IdentifierType, string> = { upi: "UPI ID", phone: "phone number", url: "link" };
+const TYPE_LABEL: Record<IdentifierType, string> = { upi: "UPI ID", phone: "phone number", email: "email address", url: "link" };
 export const STRONG_REPORT_COUNT = 3;
 
 const studentCount = (count: number) => `${count} student${count === 1 ? "" : "s"}`;

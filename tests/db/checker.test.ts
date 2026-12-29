@@ -77,9 +77,28 @@ describe("reporting identifiers", () => {
     { type: "phone", value: "12345" },
     { type: "url", value: "https://a.example" },
     { type: "url", value: "javascript:alert(1)" },
-    { type: "email", value: "a@b.example" },
+    { type: "email", value: "HR@Fake.example" },
   ])("refuses $value as $type", async (identifier) => {
     expect((await report(me, [identifier])).kind).toBe("failed");
+  });
+  it("lists and reports an email address, which then counts for other students", async () => {
+    const seen = await check(me, [`${OFFER} Reply to HR@email-report.example`]);
+    expect(seen.identifiers).toMatchObject([{ type: "email", value: "hr@email-report.example", students: 0 }]);
+    await report(me, [{ type: "email", value: "hr@email-report.example" }]);
+    expect((await check(friend, ["Offer from hr@email-report.example"])).check.reasons.map(({ id }) => id)).toContain("reported_by_few");
+  });
+  it("accepts typed sender details when the message has none", async () => {
+    expect((await check(me, [OFFER])).identifiers).toEqual([]);
+    const typed = (text: string) => reportIdentifiers(me.client, admin, me.id, { identifiers: [], typed: text, scamType: "fake_internship" });
+    expect(await typed("Typed.HR@typed-report.example")).toMatchObject({ kind: "reported", identifiers: [{ type: "email", value: "typed.hr@typed-report.example", students: 1, reportedByYou: true }] });
+    expect(await typed("+91 98765 01234")).toMatchObject({ identifiers: [{ type: "phone", value: "9876501234" }] });
+    expect(await typed("the HR person")).toMatchObject({ kind: "failed", message: expect.stringContaining("doesn't look like") });
+  });
+  it("never lists or reports a college address", async () => {
+    vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "college.example");
+    expect((await check(me, ["Hi student@college.example, you are selected."])).identifiers).toEqual([]);
+    expect(await report(me, [{ type: "email", value: "student@college.example" }])).toMatchObject({ kind: "failed", message: expect.stringContaining("College") });
+    vi.unstubAllEnvs();
   });
   it("refuses an empty list or unknown scam type", async () => {
     expect((await report(me, [])).kind).toBe("failed");

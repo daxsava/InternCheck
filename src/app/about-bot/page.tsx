@@ -39,7 +39,7 @@ export default function AboutBotPage() {
         <p className="mt-2">It uses two things together:</p>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li>
-            <strong>Rules we wrote.</strong> They look for fees, OTP requests, pressure to act quickly, unrealistic pay, imitation links, and UPI IDs, phone numbers or links that
+            <strong>Rules we wrote.</strong> They look for fees, OTP requests, pressure to act quickly, unrealistic pay, imitation links, and UPI IDs, phone numbers, email addresses or links that
             students have reported. They understand common Hinglish, and know that &quot;no registration fee&quot; is not a fee.
           </li>
           <li>
@@ -137,7 +137,7 @@ export default function AboutBotPage() {
         <h2 className="subtitle">Your privacy</h2>
         <p className="mt-2">
           Screenshots are read on your device and never uploaded. When you check a message, we save the result and which rules matched, but not the message. Any UPI ID, phone
-          number or link you report is saved, and other students see only how many people reported it.
+          number, email address or link you report is saved, and other students see only how many people reported it.
         </p>
       </section>
 

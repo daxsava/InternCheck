@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type CheckResult, checkMessages } from "./detector/decide";
 import { type Identifier, findIdentifiers, normaliseUrl, reportableIdentifiers } from "./detector/identifiers";
 import { identifiersIn } from "./detector/rules";
-import { findCampusMatches } from "./run-check";
+import { findCampusMatches, notCollegeEmail } from "./run-check";
 import type { Database } from "./supabase/types";
 
 type Client = SupabaseClient<Database>;
@@ -49,7 +49,7 @@ export async function checkConversation(student: Client, admin: Client, studentI
   if (limitError) throw new Error("Could not count the check");
   if (!allowed) return { kind: "failed", message: "You've used your 20 checks for this hour. Your text is still here, so try again later." };
 
-  const found = identifiersIn({ texts: parsed.data }).filter(({ value }) => value.length >= 3 && value.length <= 500).slice(0, MAX_IDENTIFIERS);
+  const found = identifiersIn({ texts: parsed.data }).filter((item) => item.value.length >= 3 && item.value.length <= 500 && notCollegeEmail(item)).slice(0, MAX_IDENTIFIERS);
   const identifiers = await describeIdentifiers(student, admin, found);
   const { result, reasons, missing, riskScore, modelVersion } = checkMessages(parsed.data, identifiers);
 
@@ -72,9 +72,10 @@ function isNormalised({ type, value }: Identifier): boolean {
 
 const reportSchema = z.object({
   identifiers: z
-    .array(z.object({ type: z.enum(["upi", "phone", "url"]), value: z.string().min(3).max(500) }).refine(isNormalised))
-    .min(1)
+    .array(z.object({ type: z.enum(["upi", "phone", "email", "url"]), value: z.string().min(3).max(500) }).refine(isNormalised))
     .max(MAX_IDENTIFIERS),
+  /** Sender details the student typed, for messages that contain none. */
+  typed: z.string().trim().max(500).default(""),
   scamType: z.enum(["fake_internship", "payment_request", "otp_or_bank_details", "phishing_link", "other"]),
 });
 
@@ -84,7 +85,13 @@ export type ReportOutcome = { kind: "failed"; message: string } | { kind: "repor
 export async function reportIdentifiers(student: Client, admin: Client, studentId: string, input: unknown): Promise<ReportOutcome> {
   const parsed = reportSchema.safeParse(input);
   if (!parsed.success) return { kind: "failed", message: "Choose at least one item and what kind of scam it is." };
-  const { identifiers, scamType } = parsed.data;
+  const { typed, scamType } = parsed.data;
+  const added = reportableIdentifiers(findIdentifiers(typed));
+  if (typed && added.length === 0) return { kind: "failed", message: "That doesn't look like an email address, phone number, UPI ID or link. Check it and try again." };
+  const all = [...parsed.data.identifiers, ...added];
+  const identifiers = all.filter((item, i) => notCollegeEmail(item) && all.findIndex((other) => other.type === item.type && other.value === item.value) === i).slice(0, MAX_IDENTIFIERS);
+  if (all.length > 0 && identifiers.length === 0) return { kind: "failed", message: "College email addresses can't be reported here." };
+  if (identifiers.length === 0) return { kind: "failed", message: "Tick an item or add the sender's details first." };
   const { error } = await student
     .from("identifier_reports")
     .upsert(identifiers.map(({ type, value }) => ({ type, value, reporter_id: studentId, scam_type: scamType })), { onConflict: "type,value,reporter_id", ignoreDuplicates: true });

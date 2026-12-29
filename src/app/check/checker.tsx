@@ -76,7 +76,9 @@ function Conversation({ studentId }: { studentId: string }) {
   function markReported(updated: FoundIdentifier[]) {
     const last = turns.at(-1);
     if (!last) return;
-    const identifiers = last.outcome.identifiers.map((item) => updated.find((other) => other.type === item.type && other.value === item.value) ?? item);
+    const same = (a: FoundIdentifier) => (b: FoundIdentifier) => a.type === b.type && a.value === b.value;
+    const known = last.outcome.identifiers.map((item) => updated.find(same(item)) ?? item);
+    const identifiers = [...known, ...updated.filter((item) => !known.some(same(item)))];
     update([...turns.slice(0, -1), { ...last, outcome: { ...last.outcome, identifiers } }]);
   }
 
@@ -109,7 +111,7 @@ function Conversation({ studentId }: { studentId: string }) {
           <CheckSummary check={latest.outcome.check} headingRef={resultHeading}>
             {previous && <Changes added={newReasons(previous.outcome.check, latest.outcome.check)} />}
           </CheckSummary>
-          {latest.outcome.identifiers.length > 0 && <CampusReports key={turns.length} identifiers={latest.outcome.identifiers} onReported={markReported} />}
+          <CampusReports key={turns.length} identifiers={latest.outcome.identifiers} onReported={markReported} />
           <NextSteps />
         </>
       )}
