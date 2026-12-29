@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { CheckSummary, type ShownCheck } from "@/components/check-result";
+import { paperFor } from "@/components/flyer";
 import { SampleTag } from "@/components/sample-tag";
 import { formatDate, todayInIndia } from "@/lib/dates";
 import { moneyReportText } from "@/lib/posts/money-reports";
@@ -57,65 +58,69 @@ export default async function InternshipPage({ params }: PageProps<"/internships
   ];
 
   return (
-    <article className="mx-auto max-w-2xl space-y-7">
-      <div>
-        <Link href="/internships" className="inline-block py-2 text-sm font-medium text-brand underline">
-          All internships
-        </Link>
-        <h1 className="mt-2 break-words text-3xl font-bold">
-          {post.role || "Role not given"}
-          {post.is_demo && <SampleTag />}
-        </h1>
-        <p className="mt-1 break-words text-lg">{post.company || "Company not given"}</p>
-        <p className="mt-1 text-sm text-muted">Posted by {post.poster.name}</p>
+    <article className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="min-w-0 space-y-7">
+        <div className={`px-6 pb-8 pt-5 shadow-sheet sm:px-9 sm:pb-10 ${paperFor(post.field)}`}>
+          <Link href="/internships" className="inline-block py-2 text-sm font-bold underline">
+            All internships
+          </Link>
+          <h1 className="poster mt-4 break-words text-[clamp(3rem,11vw,5.5rem)] leading-[0.9]">{post.role || "Role not given"}</h1>
+          <p className="mt-4 break-words text-xl font-bold">
+            {post.company || "Company not given"}
+            {post.is_demo && <SampleTag />}
+          </p>
+          <p className="mt-1 font-medium">Posted by {post.poster.name}</p>
+        </div>
+
+        {!live && <p className="panel font-bold">{NOT_ON_BOARD[post.status as keyof typeof NOT_ON_BOARD]}</p>}
+        {post.money_report_count > 0 && <p className="rounded-2xl bg-danger p-5 text-lg font-bold text-white">{moneyReportText(post.money_report_count)}</p>}
+
+        <dl className="panel grid gap-x-6 gap-y-5 sm:grid-cols-2">
+          {details.map(
+            ([label, value]) =>
+              value && (
+                <div key={label} className="min-w-0">
+                  <dt className="text-sm font-medium text-muted">{label}</dt>
+                  <dd className="break-words text-lg font-bold leading-snug">{value}</dd>
+                </div>
+              ),
+          )}
+        </dl>
+
+        <section>
+          <h2 className="subtitle">About the internship</h2>
+          <p className="mt-3 max-w-[65ch] whitespace-pre-line break-words text-lg">{post.description || "No description given."}</p>
+        </section>
       </div>
 
-      {!live && <p className="rounded-lg border border-line bg-card p-4 font-medium">{NOT_ON_BOARD[post.status as keyof typeof NOT_ON_BOARD]}</p>}
-      {post.money_report_count > 0 && <p className="rounded-lg bg-danger-soft p-4 font-semibold text-danger">{moneyReportText(post.money_report_count)}</p>}
+      <div className="min-w-0 space-y-6 lg:sticky lg:top-6">
+        {/* A draft has changed since its last check, so the old result no longer fits. */}
+        {check && post.status !== "draft" && <CheckSummary check={check} />}
 
-      <dl className="grid gap-x-6 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
-        {details.map(
-          ([label, value]) =>
-            value && (
-              <div key={label} className="min-w-0">
-                <dt className="text-sm text-muted">{label}</dt>
-                <dd className="break-words font-medium">{value}</dd>
-              </div>
-            ),
+        {live && (
+          <section>
+            {closed ? (
+              <p className="panel font-bold">Applications have closed.</p>
+            ) : post.application_link ? (
+              <>
+                <a href={post.application_link} target="_blank" rel="noopener noreferrer nofollow" className="button w-full text-lg">
+                  Apply<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p className="mt-2 break-all text-center text-sm text-muted">Opens {new URL(post.application_link).host} in a new tab.</p>
+              </>
+            ) : (
+              <p className="panel font-bold">To apply, use the contact above.</p>
+            )}
+          </section>
         )}
-      </dl>
-
-      <section>
-        <h2 className="text-xl font-bold">About the internship</h2>
-        <p className="mt-2 whitespace-pre-line break-words">{post.description || "No description given."}</p>
-      </section>
-
-      {/* A draft has changed since its last check, so the old result no longer fits. */}
-      {check && post.status !== "draft" && <CheckSummary check={check} />}
-
-      {live && (
-        <section className="space-y-3">
-          {closed ? (
-            <p className="font-medium">Applications have closed.</p>
-          ) : post.application_link ? (
-            <>
-              <a href={post.application_link} target="_blank" rel="noopener noreferrer nofollow" className="button w-full sm:w-auto">
-                Apply<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-              <p className="break-all text-sm text-muted">Opens {new URL(post.application_link).host} in a new tab.</p>
-            </>
-          ) : (
-            <p className="font-medium">To apply, use the contact above.</p>
-          )}
-        </section>
-      )}
-      {live && !own && <ReportPanel postId={post.id} reported={report?.type ?? null} />}
-      {live && own && <p className="rounded-lg bg-warn-soft p-4 font-medium">Asked to pay later? Stop. Edit this post to say the company charges money.</p>}
-      {own && post.times_hidden < 2 && (
-        <Link href={`/internships/${post.id}/edit`} className="button-quiet">
-          Edit post
-        </Link>
-      )}
+        {live && !own && <ReportPanel postId={post.id} reported={report?.type ?? null} />}
+        {live && own && <p className="rounded-xl bg-warn-soft p-4 font-medium">Asked to pay later? Stop. Edit this post to say the company charges money.</p>}
+        {own && post.times_hidden < 2 && (
+          <Link href={`/internships/${post.id}/edit`} className="button-quiet w-full">
+            Edit post
+          </Link>
+        )}
+      </div>
     </article>
   );
 }

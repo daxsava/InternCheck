@@ -31,33 +31,33 @@ export default async function MyPostsPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold">My posts</h1>
+      <h1 className="title">My posts</h1>
       {error ? (
-        <p role="alert" className="mt-6 rounded-lg bg-danger-soft p-4 text-danger">
+        <p role="alert" className="mt-6 rounded-xl bg-danger-soft p-4 text-danger">
           We couldn&apos;t load your posts. Refresh the page to try again.
         </p>
       ) : posts.length === 0 ? (
         <div className="mt-8">
-          <p className="text-lg font-semibold">You haven&apos;t posted anything yet.</p>
+          <p className="subtitle">You haven&apos;t posted anything yet.</p>
           <p className="mt-1 text-muted">Found an internship? Share it with your classmates.</p>
           <Link href="/internships/new" className="button mt-5">
             Post an internship
           </Link>
         </div>
       ) : (
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-8 space-y-5">
           {posts.map((post) => {
             const reasons = (post.check?.reasons ?? []) as unknown as { reason: string }[];
             const notes = [...reasons.map(({ reason }) => reason), ...((post.check?.missing ?? []) as string[]).map((item) => `Missing: ${item}`)];
             const forGood = post.status === "hidden" && post.times_hidden >= 2;
             const expired = post.status === "live" && post.deadline !== null && post.deadline < todayInIndia();
             return (
-              <li key={post.id} className="rounded-lg border border-line bg-card p-5">
-                <h2 className="break-words text-lg font-semibold leading-snug">
+              <li key={post.id} className="panel">
+                <h2 className="subtitle break-words">
                   {post.role || "Role not given"}
                   {post.is_demo && <SampleTag />}
                 </h2>
-                <p className="break-words text-muted">{post.company || "Company not given"}</p>
+                <p className="mt-1.5 break-words font-semibold">{post.company || "Company not given"}</p>
                 <p className="mt-3 font-semibold">{expired ? "Off the board because the deadline has passed" : forGood ? "Hidden for good after two rounds of reports" : STATUS[post.status]}</p>
                 {/* After an unchecked edit the old result no longer describes the post. */}
                 {post.check && post.status !== "draft" && (

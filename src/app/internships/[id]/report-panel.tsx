@@ -55,8 +55,8 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
 
   if (done) {
     return (
-      <section role="status" className="rounded-lg bg-brand-soft p-5">
-        <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold">
+      <section role="status" className="rounded-xl bg-brand-soft p-5">
+        <h2 ref={heading} tabIndex={-1} className="subtitle">
           Thanks for reporting this
         </h2>
         <p className="mt-1">{done.hidden ? "Three students have now reported this post, so it's off the board." : "If three students report this post, it comes off the board."}</p>
@@ -71,7 +71,7 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
   if (!open) {
     return (
       <section className="space-y-3">
-        <div className="rounded-lg bg-warn-soft p-4 font-medium">
+        <div className="rounded-xl bg-warn-soft p-4 font-medium">
           {alreadyMoney ? (
             "You reported that they asked you for money. Don't pay."
           ) : (
@@ -84,7 +84,7 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
           )}
         </div>
         {reported === null ? (
-          <button type="button" onClick={() => openWith("")} className="button-quiet">
+          <button type="button" onClick={() => openWith("")} className="button-quiet w-full">
             Report this post
           </button>
         ) : (
@@ -111,8 +111,8 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
     );
 
   return (
-    <section aria-labelledby="report-heading" className="rounded-lg border border-line bg-card p-5">
-      <h2 id="report-heading" ref={heading} tabIndex={-1} className="text-xl font-bold">
+    <section aria-labelledby="report-heading" className="panel">
+      <h2 id="report-heading" ref={heading} tabIndex={-1} className="subtitle">
         {reported ? "Change your report" : "Report this post"}
       </h2>
       <p className="mt-1 text-muted">The student who posted this won&apos;t see who reported it.</p>
@@ -139,7 +139,7 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
         )}
         {form.type === "asked_for_money" && (
           <>
-            <p className="rounded-lg bg-danger-soft p-4 font-medium text-danger">Don&apos;t pay. A genuine internship should not ask you for money.</p>
+            <p className="rounded-xl bg-danger-soft p-4 font-medium text-danger">Don&apos;t pay. A genuine internship should not ask you for money.</p>
             <div>
               <label htmlFor="report-stage" className="font-medium">
                 When did they ask? (optional)
@@ -154,7 +154,7 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
               </select>
               {problem("stage")}
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5">
               <div>
                 <label htmlFor="report-amount" className="font-medium">
                   Amount in rupees (optional)
@@ -180,7 +180,7 @@ export function ReportPanel({ postId, reported }: { postId: string; reported: Re
           <textarea {...field("reason")} rows={3} maxLength={500} />
           {problem("reason")}
         </div>
-        <div role="alert">{message && <p className="rounded-lg bg-danger-soft p-4 text-danger">{message}</p>}</div>
+        <div role="alert">{message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}</div>
         <div className="flex flex-wrap gap-3">
           <button className="button" disabled={pending}>
             {pending ? "Sending…" : "Send report"}

@@ -45,8 +45,8 @@ export function CampusReports({ identifiers, onReported }: { identifiers: FoundI
   }
 
   return (
-    <section aria-labelledby="matches" className="rounded-lg border border-line bg-card p-5">
-      <h2 id="matches" className="text-lg font-semibold">
+    <section aria-labelledby="matches" className="panel">
+      <h2 id="matches" className="subtitle">
         Campus reports
       </h2>
       <form onSubmit={report} noValidate className="mt-2">
@@ -56,7 +56,7 @@ export function CampusReports({ identifiers, onReported }: { identifiers: FoundI
             const details = (
               <span className="min-w-0">
                 <span className="block text-sm text-muted">{TYPE_LABEL[item.type]}</span>
-                <span className="block break-all font-medium">{item.value}</span>
+                <span className="block break-all text-lg font-bold">{item.value}</span>
                 <span className={`block text-sm ${item.students > 0 || item.inBlockedPost ? "font-semibold text-danger" : "text-muted"}`}>{status(item)}</span>
               </span>
             );

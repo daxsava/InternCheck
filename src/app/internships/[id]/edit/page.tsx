@@ -20,9 +20,9 @@ export default async function EditInternshipPage({ params }: PageProps<"/interns
   if (post.status === "hidden" && post.times_hidden >= 2) redirect(`/internships/${id}`);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold">Edit post</h1>
-      <p className="mt-2 text-muted">
+    <div>
+      <h1 className="title">Edit post</h1>
+      <p className="mt-4 max-w-xl text-lg">
         {post.status === "live"
           ? "If you change anything, the post leaves the board until it passes the check again."
           : post.status === "hidden"

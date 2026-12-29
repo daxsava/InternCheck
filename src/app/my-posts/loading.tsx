@@ -1,7 +1,10 @@
 export default function Loading() {
   return (
-    <p role="status" className="py-10 text-muted">
-      Loading…
-    </p>
+    <div className="mx-auto max-w-2xl">
+      <p role="status" className="title">
+        Loading…
+      </p>
+      <div aria-hidden="true" className="mt-8 h-44 animate-pulse rounded-2xl bg-brand-soft" />
+    </div>
   );
 }

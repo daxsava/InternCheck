@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckSummary } from "@/components/check-result";
+import { Flyer } from "@/components/flyer";
 import { ScreenshotReader } from "@/components/screenshot-reader";
+import { formatDate } from "@/lib/dates";
 import type { Result } from "@/lib/detector/labels";
 import { fieldsFromText, fillEmpty } from "@/lib/posts/from-screenshot";
 import { EMPTY_POST, FIELDS, MODES, type PostForm } from "@/lib/posts/schema";
@@ -105,7 +107,7 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
       )}
     </CheckSummary>
   );
-  if (live) return <div className="mt-6">{summary}</div>;
+  if (live) return <div className="mt-8 max-w-2xl">{summary}</div>;
 
   const props = (name: keyof PostForm, hint?: boolean) => ({
     id: name,
@@ -118,9 +120,10 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
   });
 
   return (
-    <div className="mt-6 space-y-8">
+    <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-8">
       {summary}
-      <div className="rounded-lg border border-line bg-card p-4">
+      <div className="panel">
         <ScreenshotReader label="Screenshot (optional)" useLabel="Fill the form" onUse={useScreenshotText} />
         <p role="status" className="text-sm font-medium">
           {filled}
@@ -197,13 +200,26 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
             </Field>
           </div>
         )}
-        {form.chargesFee === "not_sure" && <p className="rounded-lg bg-warn-soft p-4">Ask the company before you apply. A genuine internship should not ask you to pay.</p>}
+        {form.chargesFee === "not_sure" && <p className="rounded-xl bg-warn-soft p-4">Ask the company before you apply. A genuine internship should not ask you to pay.</p>}
 
-        <div role="alert">{message && <p className="rounded-lg bg-danger-soft p-4 text-danger">{message}</p>}</div>
+        <div role="alert">{message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}</div>
         <button className="button w-full sm:w-auto" disabled={pending}>
           {pending ? "Checking…" : checked || saved ? "Check again" : "Check and post"}
         </button>
       </form>
+      </div>
+      {/* Repeats what is in the form, so screen readers skip it. */}
+      <div aria-hidden="true" className="felt sticky top-6 hidden px-6 pb-8 pt-9 lg:block">
+        <Flyer
+          role={form.role.trim() || "Your role"}
+          company={form.company.trim() || "Company"}
+          stipend={form.pay === "unpaid" ? "Unpaid" : form.stipend.trim() || "Stipend"}
+          place={[...new Set([MODES[form.mode as keyof typeof MODES], form.location.trim()].filter(Boolean))].join(", ") || "Location"}
+          field={form.field}
+          deadline={form.deadline ? `Apply by ${formatDate(form.deadline)}` : "No deadline given"}
+        />
+        <p className="mt-5 text-center text-sm font-medium text-white">How it will look on the board</p>
+      </div>
     </div>
   );
 }
@@ -219,7 +235,7 @@ function ErrorText({ name, errors }: { name: keyof PostForm; errors: Errors }) {
 function Field({ name, label, hint, errors, children }: { name: keyof PostForm; label: string; hint?: string; errors: Errors; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={name} className="font-medium">
+      <label htmlFor={name} className="font-bold">
         {label}
       </label>
       {hint && (
@@ -244,13 +260,13 @@ function Choices({ legend, name, value, options, errors, onChange, required }: {
 }) {
   return (
     <fieldset aria-describedby={errors[name] ? `${name}-error` : undefined}>
-      <legend className="font-medium">
+      <legend className="font-bold">
         {legend}
         {required && <span className="font-normal text-muted"> (required)</span>}
       </legend>
-      <div className="mt-1.5 flex flex-wrap gap-x-6">
+      <div className="mt-2 flex flex-wrap gap-2.5">
         {Object.entries(options).map(([option, label]) => (
-          <label key={option} className="flex min-h-11 cursor-pointer items-center gap-2.5">
+          <label key={option} className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#8390b3] bg-card px-5 font-semibold hover:border-brand has-checked:border-brand has-checked:bg-brand-soft">
             <input
               type="radio"
               name={name}

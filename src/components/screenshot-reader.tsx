@@ -30,7 +30,7 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
 
   return (
     <div>
-      <label htmlFor="screenshot" className="font-medium">
+      <label htmlFor="screenshot" className="font-bold">
         {label}
       </label>
       <p id="screenshot-hint" className="text-sm text-muted">
@@ -46,7 +46,7 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
           void read(event.target.files?.[0]);
           event.target.value = "";
         }}
-        className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-card file:px-4 file:font-semibold"
+        className="mt-3 block w-full rounded-xl border-2 border-dashed border-[#8390b3] p-3 text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-soft file:px-5 file:font-bold file:text-brand hover:border-brand"
       />
       <div role="status" className="mt-2 text-sm">
         {state.step === "reading" && `Reading the screenshot… ${state.percent}%`}

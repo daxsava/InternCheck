@@ -31,23 +31,34 @@ export interface ShownCheck {
   riskScore: number | null;
 }
 
+/** The verdict as a rubber stamp. */
+export function Stamp({ result, className = "" }: { result: Result; className?: string }) {
+  return (
+    <span className={`stamp stamp-in ${LOOK[result].text} ${className}`}>
+      <Icon result={result} className="size-[1.15em] shrink-0" />
+      {RESULT_LABELS[result]}
+    </span>
+  );
+}
+
+const TICKS = Array.from({ length: 25 }, (_, i) => i);
+
 /** The result, with its reasons before the score. */
 export function CheckSummary({ check, headingRef, children }: { check: ShownCheck; headingRef?: React.Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const look = LOOK[check.result];
   const reasons = [...check.reasons].sort((a, b) => Number(b.severity === "strong") - Number(a.severity === "strong"));
   return (
-    <section aria-label="Check result" className={`rounded-lg p-5 ${look.soft}`}>
-      <h2 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={`flex items-center gap-2.5 text-xl font-bold ${look.text}`}>
-        <Icon result={check.result} className="size-6 shrink-0" />
-        {RESULT_LABELS[check.result]}
+    <section aria-label="Check result" className={`rise rounded-2xl p-5 sm:p-6 ${look.soft}`}>
+      <h2 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="w-fit text-xl sm:text-2xl">
+        <Stamp result={check.result} />
       </h2>
-      {check.result === "GOOD_TO_GO" && <p className="mt-2">{GOOD_TO_GO_NOTE}</p>}
+      {check.result === "GOOD_TO_GO" && <p className="mt-4 font-medium">{GOOD_TO_GO_NOTE}</p>}
       {reasons.length > 0 && (
         <>
-          <h3 className="mt-4 font-semibold">Why</h3>
-          <ul className="mt-1 list-disc space-y-1.5 pl-5">
+          <h3 className="mt-5 text-lg font-bold">Why</h3>
+          <ul className="mt-2 space-y-2">
             {reasons.map((reason) => (
-              <li key={reason.id + reason.reason} className="break-words">
+              <li key={reason.id + reason.reason} className={`break-words rounded-xl bg-card px-4 py-3 ${reason.severity === "strong" ? "font-bold" : ""}`}>
                 {reason.reason}
               </li>
             ))}
@@ -56,15 +67,22 @@ export function CheckSummary({ check, headingRef, children }: { check: ShownChec
       )}
       {check.missing.length > 0 && (
         <>
-          <h3 className="mt-4 font-semibold">What&apos;s missing</h3>
-          <ul className="mt-1 list-disc space-y-1.5 pl-5">
+          <h3 className="mt-5 text-lg font-bold">What&apos;s missing</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
             {check.missing.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </>
       )}
-      <p className="mt-4 text-sm">{check.riskScore === null ? "Risk score: not enough text to score" : `Risk score from the wording alone: ${check.riskScore} out of 100`}</p>
+      {check.riskScore !== null && (
+        <div aria-hidden="true" className="mt-5 flex gap-[3px]">
+          {TICKS.map((tick) => (
+            <span key={tick} className={`h-4 flex-1 rounded-[2px] ${tick * 4 < check.riskScore! ? "bg-ink" : "bg-ink/15"}`} />
+          ))}
+        </div>
+      )}
+      <p className="mt-2 text-sm">{check.riskScore === null ? "Risk score: not enough text to score" : `Risk score from the wording alone: ${check.riskScore} out of 100`}</p>
       {children}
     </section>
   );

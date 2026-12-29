@@ -8,7 +8,7 @@ export function AuthForm({ next, domains, startWithSignUp }: { next: string; dom
   const [isSignUp, setIsSignUp] = useState(startWithSignUp);
   return (
     <>
-      <h1 className="text-3xl font-bold">{isSignUp ? "Create your account" : "Sign in"}</h1>
+      <h1 className="poster text-5xl">{isSignUp ? "Create your account" : "Sign in"}</h1>
       <p className="mt-2 text-muted">
         {isSignUp ? "New here? Use your college email." : "Sign in to browse, post and check internships."}
       </p>
@@ -42,7 +42,7 @@ function SignUpForm({ domains }: { domains: string[] }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signUp, {});
   if (state.sentTo) {
     return (
-      <div role="status" className="mt-6 rounded-lg bg-brand-soft p-5">
+      <div role="status" className="mt-6 rounded-xl bg-brand-soft p-5">
         <h2 className="font-semibold">Check your email</h2>
         <p className="mt-1">
           If <strong className="break-all">{state.sentTo}</strong> is new here, we&apos;ve sent it a link. Open it in this browser to finish signing up.
@@ -67,7 +67,7 @@ function SignUpForm({ domains }: { domains: string[] }) {
 
 function Problem({ message }: { message?: string }) {
   return (
-    <div role="alert">{message && <p className="rounded-lg bg-danger-soft p-4 text-danger">{message}</p>}</div>
+    <div role="alert">{message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}</div>
   );
 }
 

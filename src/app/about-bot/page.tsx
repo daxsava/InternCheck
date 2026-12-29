@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CaughtChart } from "@/components/caught-chart";
 import { ResultLabel } from "@/components/check-result";
 import type { Result } from "@/lib/detector/labels";
 import metrics from "@/lib/detector/metrics.json";
@@ -24,17 +25,17 @@ export default function AboutBotPage() {
   const scams = low.tp + low.fn;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-10">
+    <div className="mx-auto max-w-3xl space-y-14">
       <div>
-        <h1 className="text-3xl font-bold">About the bot</h1>
-        <p className="mt-3 text-lg">
+        <h1 className="title">About the bot</h1>
+        <p className="mt-5 text-xl">
           Our bot looks for scam signs in internship posts and messages. We trained it ourselves, and it doesn&apos;t use any outside AI service. It makes mistakes, so
           treat it as a second opinion.
         </p>
       </div>
 
       <section>
-        <h2 className="text-2xl font-bold">How it decides</h2>
+        <h2 className="subtitle">How it decides</h2>
         <p className="mt-2">It uses two things together:</p>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li>
@@ -59,12 +60,15 @@ export default function AboutBotPage() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold">How well the model did</h2>
+        <h2 className="subtitle">How well the model did</h2>
         <p className="mt-2">
           We tested the model on {count(splits.test.rows)} job ads it had never seen, {splits.test.scam} of them scams. We used the first 80 words of each ad, about the length of
           a student&apos;s post. The rules were not part of this test.
         </p>
-        <table className="mt-5 w-full text-left">
+        <div className="mt-6">
+          <CaughtChart />
+        </div>
+        <table className="mt-8 w-full text-left">
           <caption className="sr-only">Test results for the model alone</caption>
           <thead>
             <tr className="border-b-2 border-ink align-bottom">
@@ -111,7 +115,7 @@ export default function AboutBotPage() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold">What it learned from</h2>
+        <h2 className="subtitle">What it learned from</h2>
         <p className="mt-2">
           The model learned from EMSCAD, a public set of real job ads, labelled by people and published by the University of the Aegean. We didn&apos;t collect it. After removing copies, we used{" "}
           {count(dataset.rows)} of its {count(dataset.raw_rows)} ads, including {dataset.scam} scams.
@@ -119,7 +123,7 @@ export default function AboutBotPage() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold">What it can&apos;t do</h2>
+        <h2 className="subtitle">What it can&apos;t do</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li>It misses scams. A scam that reads like a normal post, and only asks for money later, can get through. That&apos;s why student reports matter.</li>
           <li>The ads are from 2012 to 2014, in English, and mostly from the US and UK. We haven&apos;t measured it on Indian, Hinglish or WhatsApp messages.</li>
@@ -130,7 +134,7 @@ export default function AboutBotPage() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold">Your privacy</h2>
+        <h2 className="subtitle">Your privacy</h2>
         <p className="mt-2">
           Screenshots are read on your device and never uploaded. When you check a message, we save the result and which rules matched, but not the message. Any UPI ID, phone
           number or link you report is saved, and other students see only how many people reported it.

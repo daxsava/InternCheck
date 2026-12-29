@@ -28,6 +28,7 @@ It makes mistakes, so it never calls anything safe. See [Test results](#test-res
 - **"What happened?" steps** for students who clicked a link, shared an OTP or paid.
 - **Student reports.** Three different students reporting a post hides it. A UPI ID, phone number or link reported by three students counts as a strong danger sign everywhere.
 - **My posts**, where students can edit and recheck their own posts.
+- **Home page demo and game.** A scam chat is checked message by message, and visitors guess which of four messages are scams. The real detector gives every verdict.
 - **About the bot**, which shows the real test results and limits.
 - **Privacy.** Screenshots are read in the browser and never uploaded. Messages sent to the checker are not stored.
 
@@ -226,6 +227,7 @@ Call **1930**, the national cybercrime helpline, and contact your bank immediate
 ## Credits
 
 - **Website:** [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Zod](https://zod.dev)
+- **Font:** [Archivo](https://fonts.google.com/specimen/Archivo), by Omnibus-Type
 - **Database and login:** [Supabase](https://supabase.com)
 - **Screenshot reading:** [Tesseract.js](https://github.com/naptha/tesseract.js)
 - **Training:** [scikit-learn](https://scikit-learn.org), [pandas](https://pandas.pydata.org), [NumPy](https://numpy.org)

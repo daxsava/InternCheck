@@ -51,8 +51,8 @@ export function NextSteps() {
   const [chosen, setChosen] = useState<string>();
   const current = STEPS.find(({ id }) => id === chosen);
   return (
-    <section aria-labelledby="happened" className="rounded-lg border border-line bg-card p-5">
-      <h2 id="happened" className="text-lg font-semibold">
+    <section aria-labelledby="happened" className="panel">
+      <h2 id="happened" className="subtitle">
         What happened?
       </h2>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -62,7 +62,7 @@ export function NextSteps() {
             type="button"
             aria-pressed={chosen === id}
             onClick={() => setChosen(id)}
-            className="min-h-11 cursor-pointer rounded-lg border border-line px-4 py-2 text-left font-medium hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
+            className="min-h-12 cursor-pointer rounded-full border-2 border-ink/20 px-5 py-2 text-left font-bold hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
           >
             {label}
           </button>
@@ -70,7 +70,7 @@ export function NextSteps() {
       </div>
       <div role="status">
         {current && (
-          <ol className="mt-4 list-decimal space-y-2 pl-5">
+          <ol key={chosen} className="rise mt-5 list-decimal space-y-2.5 pl-5 text-lg marker:font-extrabold">
             {current.steps.map((step, i) => (
               <li key={i}>{step}</li>
             ))}

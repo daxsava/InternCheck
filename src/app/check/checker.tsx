@@ -88,13 +88,20 @@ function Conversation({ studentId }: { studentId: string }) {
       <ol aria-label="Conversation" className="space-y-5">
         {turns.map((turn, i) => (
           <li key={i} className="space-y-3">
-            <div className="ml-auto w-fit max-w-[88%] rounded-lg rounded-br-none bg-brand-soft p-4">
-              <p className="text-sm font-medium text-muted">Message {i + 1}</p>
+            <div className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
+              <p className="text-sm font-medium text-white/85">Message {i + 1}</p>
               <p className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
             </div>
             {turn !== latest && <ResultLabel result={turn.outcome.check.result} />}
           </li>
         ))}
+        {pending && (
+          <li className="rise">
+            <p className="scan ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
+              <span className="line-clamp-6 whitespace-pre-line break-words">{draft}</span>
+            </p>
+          </li>
+        )}
       </ol>
 
       {latest && (
@@ -107,9 +114,9 @@ function Conversation({ studentId }: { studentId: string }) {
         </>
       )}
 
-      <form onSubmit={check} noValidate className="space-y-4 rounded-lg border border-line bg-card p-5">
+      <form onSubmit={check} noValidate className="space-y-4 panel">
         <div>
-          <label htmlFor="message" className="text-lg font-semibold">
+          <label htmlFor="message" className="subtitle block pb-1.5">
             {latest ? "Add a later message" : "Paste the message"}
           </label>
           <p id="message-hint" className="text-sm text-muted">
@@ -128,7 +135,7 @@ function Conversation({ studentId }: { studentId: string }) {
         </div>
         <ScreenshotReader label="Or use a screenshot" useLabel="Use this text" onUse={(text) => setDraft((current) => (current.trim() ? `${current.trim()}\n${text}` : text))} />
         <div id="message-problem" role="alert">
-          {message && <p className="rounded-lg bg-danger-soft p-4 text-danger">{message}</p>}
+          {message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}
         </div>
         <div className="flex flex-wrap gap-3">
           <button className="button" disabled={pending}>

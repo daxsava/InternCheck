@@ -1,53 +1,211 @@
 @import "tailwindcss";
 
+/* The look: a campus noticeboard. Cobalt felt, bright paper flyers, a yellow highlighter and rubber stamps. */
 @theme {
-  --color-paper: #f6f7f4;
+  --color-paper: #edf1fb;
   --color-card: #ffffff;
-  --color-ink: #17212b;
-  --color-muted: #55626e;
-  --color-line: #d8ddd6;
-  --color-brand: #20509e;
-  --color-brand-dark: #173c78;
-  --color-brand-soft: #e5edf9;
-  --color-danger: #a62b1f;
-  --color-danger-soft: #fbeae7;
-  --color-warn: #875200;
-  --color-warn-soft: #fcf1d9;
-  --color-good: #1b6a45;
-  --color-good-soft: #e4f3ea;
-  --color-wait: #47505a;
-  --color-wait-soft: #e9ecee;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --color-ink: #0e1633;
+  --color-muted: #4b5573;
+  --color-line: #cdd5ea;
+  --color-brand: #1540d6;
+  --color-brand-dark: #0d2c9b;
+  --color-brand-soft: #dbe5ff;
+  --color-marker: #ffe94a;
+  --color-danger: #c0142c;
+  --color-danger-soft: #ffe3e4;
+  --color-warn: #8a4300;
+  --color-warn-soft: #ffeccb;
+  --color-good: #08663f;
+  --color-good-soft: #d5f5e2;
+  --color-wait: #434c68;
+  --color-wait-soft: #e1e6f3;
+  --color-flyer-yellow: #ffe873;
+  --color-flyer-pink: #ffbfd3;
+  --color-flyer-sky: #aee0ff;
+  --color-flyer-mint: #b3f0ca;
+  --color-flyer-orange: #ffca94;
+  --color-flyer-white: #ffffff;
+  --font-sans: var(--font-archivo), "Noto Sans Devanagari", system-ui, sans-serif;
+  --shadow-sheet: 0 1px 1px rgb(14 22 51 / 0.08), 0 10px 24px -10px rgb(14 22 51 / 0.28);
 }
 
 @layer base {
+  html {
+    /* Keeps focused fields clear of the phone tab bar. */
+    scroll-padding-block: 2rem 7rem;
+    /* With this set, the clip on the body applies to the body itself, so an animation can never widen the page. */
+    overflow-x: hidden;
+  }
   body {
     @apply bg-paper text-ink antialiased;
+    overflow-x: clip;
   }
   :focus-visible {
     outline: 3px solid var(--color-brand);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+  .felt :focus-visible {
+    outline-color: var(--color-marker);
+  }
+  .felt .sheet :focus-visible {
+    outline-color: var(--color-ink);
   }
   h1,
   h2 {
     text-wrap: balance;
   }
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      transition: none !important;
-      animation: none !important;
-    }
-  }
+}
+
+/* Condensed poster lettering. Archivo carries both this and the normal text. */
+@utility poster {
+  font-stretch: 72%;
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+  word-spacing: 0.09em;
 }
 
 @layer components {
+  .title {
+    @apply poster text-5xl sm:text-6xl;
+  }
+  .subtitle {
+    @apply poster text-3xl leading-none;
+  }
   .button {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-brand px-6 py-2.5 font-bold text-white transition-[background-color,transform] duration-150 hover:bg-brand-dark active:scale-[0.97] disabled:opacity-60;
+  }
+  .button-marker {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-marker px-6 py-2.5 font-bold text-ink transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.97];
   }
   .button-quiet {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-card px-5 py-2.5 font-semibold text-ink hover:border-brand hover:text-brand;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border-2 border-ink/20 bg-card px-6 py-2 font-bold text-ink transition-[border-color,color,transform] duration-150 hover:border-brand hover:text-brand active:scale-[0.97] disabled:opacity-60;
   }
   .field {
-    @apply mt-1.5 block min-h-11 w-full rounded-lg border border-[#8b969f] bg-card px-3 py-2 text-base aria-invalid:border-danger;
+    @apply mt-1.5 block min-h-12 w-full rounded-xl border-2 border-[#8390b3] bg-card px-3.5 py-2 text-base transition-colors hover:border-brand aria-invalid:border-danger;
+  }
+  .panel {
+    @apply rounded-2xl bg-card p-5 shadow-sheet sm:p-6;
+  }
+  .felt {
+    background-color: var(--color-brand);
+    background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+  }
+  /* Full-width band inside the centred page. */
+  .bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+  .marked {
+    color: var(--color-ink);
+    background: linear-gradient(100deg, transparent 1%, var(--color-marker) 2.5%, var(--color-marker) 97%, transparent 99%) no-repeat 0 55% / 100% 86%;
+    padding: 0 0.12em;
+    margin: 0 -0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .swipe {
+    animation: swipe 0.6s 0.25s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+  .stamp {
+    @apply inline-flex items-center gap-2 rounded-md border-[3px] border-current px-3 py-1.5 uppercase;
+    font-stretch: 112%;
+    font-weight: 850;
+    line-height: 1.05;
+    rotate: -2.5deg;
+  }
+  .stamp-in {
+    animation: stamp 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+  .scan {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 233 74 / 0.75) 48%, #fff 50%, transparent 52%);
+    background-size: 60% 100%;
+    background-repeat: no-repeat;
+    animation: scan 0.95s ease-in-out infinite;
+  }
+
+  /* A paper flyer, taped to the board, with tear-off tabs. */
+  .flyer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    filter: drop-shadow(0 10px 10px rgb(5 14 60 / 0.35));
+    transition: rotate 0.25s ease, translate 0.25s ease;
+  }
+  .flyer::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -0.65rem;
+    left: calc(50% - 2.75rem);
+    width: 5.5rem;
+    height: 1.4rem;
+    background: rgb(255 255 255 / 0.62);
+    rotate: -2deg;
+  }
+  .flyers > :nth-child(3n + 1) .flyer {
+    rotate: -0.9deg;
+  }
+  .flyers > :nth-child(3n + 2) .flyer {
+    rotate: 0.8deg;
+  }
+  .flyers > * .flyer:is(:hover, :focus-within) {
+    rotate: 0deg;
+    translate: 0 -5px;
+  }
+  .tab {
+    writing-mode: vertical-rl;
+    transform-origin: top;
+    transition: transform 0.3s ease;
+  }
+  .flyer:is(:hover, :focus-within) .tab:nth-child(3n + 2) {
+    transform: rotate(5deg) translateY(4px);
+  }
+  .rise {
+    animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+}
+
+@keyframes swipe {
+  from {
+    background-size: 0 86%;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.9;
+    rotate: 7deg;
+  }
+}
+@keyframes scan {
+  from {
+    background-position: -160% 0;
+  }
+  to {
+    background-position: 260% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

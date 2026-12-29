@@ -1,42 +1,78 @@
 import Link from "next/link";
+import { CaughtChart } from "@/components/caught-chart";
+import { chatSteps, questions } from "./home/examples";
+import { LiveScan } from "./home/live-scan";
+import { SpotTheScam } from "./home/spot-the-scam";
 
 const STEPS = [
-  { title: "A student shares an internship", text: "They fill in the company, role, stipend and how to apply." },
-  { title: "Our bot checks it", text: "It looks for fees, OTP requests, rushed deadlines and details other students have reported." },
-  { title: "You see it and apply", text: "Posts with scam signs stay off the board. If anyone asks you to pay later, report it here." },
+  { paper: "bg-flyer-yellow", title: "A student shares an internship", text: "They fill in the company, role, stipend and how to apply." },
+  { paper: "bg-flyer-sky", title: "Our bot checks it", text: "It looks for fees, OTP requests, rushed deadlines and details other students have reported." },
+  { paper: "bg-flyer-mint", title: "You see it and apply", text: "Posts with scam signs stay off the board. If anyone asks you to pay later, report it here." },
 ];
 
 export default function Home() {
   return (
-    <div className="space-y-14">
-      <section className="max-w-2xl">
-        <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl sm:leading-tight">
-          Internships shared by PDEU students, checked for scams before you see them.
-        </h1>
-        <p className="mt-5 text-lg text-muted">Every post goes through our own scam detector first. It can miss things, so never pay to get an internship.</p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/internships" className="button">
-            Browse internships
-          </Link>
-          <Link href="/check" className="button-quiet">
-            Check a message
-          </Link>
+    <>
+      <section className="felt bleed -mt-[calc(2rem+1px)] pb-16 pt-8 text-white sm:-mt-[calc(3rem+1px)] sm:pb-24 sm:pt-16">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <div>
+            <h1 className="poster text-[clamp(4rem,17vw,8.75rem)] leading-[0.86] lg:text-[clamp(6rem,10.2vw,8.75rem)]">
+              <span className="marked swipe">Never pay</span> to get an internship.
+            </h1>
+            <p className="mt-7 max-w-xl text-xl font-medium">Internships shared by PDEU students, checked for scams before you see them.</p>
+            <p className="mt-2 max-w-xl text-white/85">We built the scam detector ourselves. It can miss things, so stay alert.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/internships" className="button-marker">
+                Browse internships
+              </Link>
+              <Link href="/check" className="inline-flex min-h-12 items-center rounded-full border-2 border-white/60 px-6 font-bold hover:border-white hover:bg-white/10">
+                Check a message
+              </Link>
+            </div>
+          </div>
+          <LiveScan steps={chatSteps} />
         </div>
       </section>
+
+      <section aria-labelledby="game" className="grid items-center gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+        <div>
+          <h2 id="game" className="title">
+            Would you fall for it?
+          </h2>
+          <p className="mt-4 max-w-md text-lg">Four messages. Guess which are scams, then see what our bot says.</p>
+        </div>
+        <SpotTheScam questions={questions} />
+      </section>
+
       <section aria-labelledby="how">
-        <h2 id="how" className="text-2xl font-bold">
+        <h2 id="how" className="title">
           How it works
         </h2>
-        <ol className="mt-5 grid gap-6 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="border-t-2 border-brand pt-4">
-              <span className="text-sm font-semibold text-brand">Step {i + 1}</span>
-              <h3 className="mt-1 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-1 text-muted">{step.text}</p>
+        <ol className="mt-8 grid gap-5 md:grid-cols-3">
+          {STEPS.map(({ paper, title, text }, i) => (
+            <li key={title} className={`p-6 shadow-sheet ${paper}`}>
+              <span aria-hidden="true" className="poster block text-7xl">
+                {i + 1}
+              </span>
+              <h3 className="mt-5 text-xl font-extrabold leading-tight">{title}</h3>
+              <p className="mt-2">{text}</p>
             </li>
           ))}
         </ol>
       </section>
-    </div>
+
+      <section aria-labelledby="honest" className="grid items-center gap-8 pb-8 pt-16 sm:pt-24 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+        <div>
+          <h2 id="honest" className="title">
+            It isn&apos;t perfect. Here&apos;s the proof.
+          </h2>
+          <p className="mt-4 max-w-md text-lg">Our model alone misses some scams, so we added our own rules and student reports on top.</p>
+          <Link href="/about-bot" className="button-quiet mt-6">
+            See the full results
+          </Link>
+        </div>
+        <CaughtChart />
+      </section>
+    </>
   );
 }
