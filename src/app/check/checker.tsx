@@ -8,7 +8,15 @@ import { type Turn, clearConversation, loadConversation, saveConversation } from
 import { checkMessagesAction } from "./actions";
 import { CampusReports } from "./campus-reports";
 import { newReasons } from "./changes";
+import { LinkReports } from "./link-reports";
 import { NextSteps } from "./next-steps";
+
+/** Made-up messages to try. They only fill in the box. */
+const EXAMPLES = [
+  { label: "A fake Infosys link", text: "Infosys has launched its internship programme for 2027 students. No interview needed. Apply here: https://student-offers.example/infosys" },
+  { label: "A fee before joining", text: "Congratulations! You are selected for our marketing internship. Pay ₹999 today to quickhire.demo@examplebank to confirm your seat." },
+  { label: "A normal invite", text: "Hello, thank you for applying to our marketing internship. Your interview with the team lead is on Monday at 11 am." },
+];
 
 const never = () => () => {};
 
@@ -18,9 +26,9 @@ export function Checker({ studentId }: { studentId: string }) {
   return inBrowser ? (
     <Conversation studentId={studentId} />
   ) : (
-    <p role="status" className="mt-6 text-muted">
-      Loading…
-    </p>
+    <div className="felt bleed -mb-8 -mt-8 min-h-[80dvh] flex-1 pt-10 text-white sm:-mb-12 sm:-mt-12 sm:pt-16">
+      <p role="status">Loading…</p>
+    </div>
   );
 }
 
@@ -85,72 +93,114 @@ function Conversation({ studentId }: { studentId: string }) {
   const latest = turns.at(-1);
   const previous = turns.at(-2);
 
-  return (
-    <div className="mt-6 space-y-5">
-      <ol aria-label="Conversation" className="space-y-5">
-        {turns.map((turn, i) => (
-          <li key={i} className="space-y-3">
-            <div className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
-              <p className="text-sm font-medium text-white/85">Message {i + 1}</p>
-              <p tabIndex={0} className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
-            </div>
-            {turn !== latest && <ResultLabel result={turn.outcome.check.result} />}
-          </li>
-        ))}
-        {pending && (
-          <li className="rise">
-            <p className="scan ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
-              <span className="line-clamp-6 whitespace-pre-line break-words">{draft}</span>
-            </p>
-          </li>
+  const form = (
+    <form onSubmit={check} noValidate className="panel sheet space-y-5 text-ink">
+      <div>
+        <label htmlFor="message" className="subtitle block pb-1.5">
+          {latest ? "Add a later message" : "Paste the message"}
+        </label>
+        <p id="message-hint" className="text-sm text-muted">
+          {latest ? "Did they send something after this? The bot rechecks the whole conversation." : "Include any links. Remove OTPs and account numbers first."}
+        </p>
+        <textarea
+          ref={input}
+          id="message"
+          rows={latest ? 4 : 7}
+          maxLength={5000}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          aria-describedby="message-hint message-problem"
+          className="field"
+        />
+      </div>
+      <ScreenshotReader label="Or use a screenshot" useLabel="Use this text" onUse={(text) => setDraft((current) => (current.trim() ? `${current.trim()}\n${text}` : text))} />
+      <div id="message-problem" role="alert">
+        {message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <button className={`button ${latest ? "" : "min-h-14 w-full text-lg"}`} disabled={pending}>
+          {pending ? "Checking…" : latest ? "Check again" : "Check message"}
+        </button>
+        {latest && (
+          <button type="button" onClick={clear} disabled={pending} className="button-quiet">
+            Clear conversation
+          </button>
         )}
-      </ol>
+      </div>
+    </form>
+  );
 
-      {latest && (
-        <>
+  if (!latest) {
+    return (
+      <div className="felt bleed -mb-8 -mt-8 min-h-[80dvh] flex-1 pb-16 pt-8 text-white sm:-mb-12 sm:-mt-12 sm:pt-14">
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_1.1fr] lg:grid-rows-[auto_1fr] lg:gap-x-14">
+          <div>
+            <h1 className="poster text-[clamp(3rem,14.5vw,5.75rem)] leading-[0.92] lg:text-[clamp(4.75rem,6.8vw,5.75rem)]">
+              Got an offer? <span className="marked swipe whitespace-nowrap">Check it</span> first.
+            </h1>
+            <p className="mt-6 max-w-md text-lg font-medium">Our bot reads the message, opens its links to see where they really go, and tells you what looks wrong.</p>
+            <p className="mt-2 max-w-md text-white/85">We don&apos;t save your messages.</p>
+          </div>
+          <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${pending ? "scan rounded-2xl" : ""}`}>{form}</div>
+          <div>
+            <h2 className="font-bold">No message? Try one of ours:</h2>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {EXAMPLES.map(({ label, text }) => (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    setDraft(text);
+                    setMessage(undefined);
+                    input.current?.focus();
+                  }}
+                  className="min-h-12 cursor-pointer rounded-full border-2 border-white/60 px-5 font-bold hover:border-marker hover:text-marker"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <h1 className="title">Your check</h1>
+      <div className="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+        <ol aria-label="Conversation" className="min-w-0 space-y-4">
+          {turns.map((turn, i) => (
+            <li key={i} className="space-y-2.5">
+              <div className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
+                <p className="text-sm font-medium text-white/85">Message {i + 1}</p>
+                <p tabIndex={0} className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
+              </div>
+              {turn !== latest && <ResultLabel result={turn.outcome.check.result} />}
+            </li>
+          ))}
+          {pending && (
+            <li className="rise">
+              <p className="scan ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
+                <span className="line-clamp-6 whitespace-pre-line break-words">{draft}</span>
+              </p>
+            </li>
+          )}
+        </ol>
+        <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <CheckSummary check={latest.outcome.check} headingRef={resultHeading}>
             {previous && <Changes added={newReasons(previous.outcome.check, latest.outcome.check)} />}
           </CheckSummary>
-          <CampusReports key={turns.length} identifiers={latest.outcome.identifiers} onReported={markReported} />
+          {/* Conversations saved before links were checked have none. */}
+          <LinkReports links={latest.outcome.links ?? []} />
           <NextSteps />
-        </>
-      )}
-
-      <form onSubmit={check} noValidate className="space-y-4 panel">
-        <div>
-          <label htmlFor="message" className="subtitle block pb-1.5">
-            {latest ? "Add a later message" : "Paste the message"}
-          </label>
-          <p id="message-hint" className="text-sm text-muted">
-            {latest ? "Did they send something after this? The bot rechecks the whole conversation." : "Remove any OTPs and account numbers first."}
-          </p>
-          <textarea
-            ref={input}
-            id="message"
-            rows={latest ? 4 : 7}
-            maxLength={5000}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            aria-describedby="message-hint message-problem"
-            className="field"
-          />
+          <CampusReports key={turns.length} identifiers={latest.outcome.identifiers} onReported={markReported} />
         </div>
-        <ScreenshotReader label="Or use a screenshot" useLabel="Use this text" onUse={(text) => setDraft((current) => (current.trim() ? `${current.trim()}\n${text}` : text))} />
-        <div id="message-problem" role="alert">
-          {message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <button className="button" disabled={pending}>
-            {pending ? "Checking…" : latest ? "Check again" : "Check message"}
-          </button>
-          {latest && (
-            <button type="button" onClick={clear} disabled={pending} className="button-quiet">
-              Clear conversation
-            </button>
-          )}
-        </div>
-      </form>
-    </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">{form}</div>
+      </div>
+    </>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { claimedCompany, imitatedCompany, isFreeEmail, isShortener } from "./companies";
 import { type Identifier, type IdentifierType, hostOf, normaliseUnicode, reportableIdentifiers, scanIdentifiers } from "./identifiers";
+import { type LinkLookup, type LinkReport, judgeLinks } from "./links";
 import { MONEY, type Segment, isNegated, toSegments } from "./segments";
 
 export type Severity = "strong" | "warning";
@@ -22,6 +23,9 @@ export type RuleId =
   | "pressure"
   | "short_link"
   | "imitation_link"
+  | "company_link_mismatch"
+  | "link_goes_elsewhere"
+  | "link_missing"
   | "free_email_big_company"
   | "chat_only_hiring";
 
@@ -51,6 +55,8 @@ export interface RuleInput {
     chargesFee?: "no" | "yes" | "not_sure";
   };
   campusMatches?: CampusMatch[];
+  /** Where the links led when our server opened them. */
+  links?: LinkLookup[];
 }
 
 interface Hit {
@@ -266,6 +272,11 @@ function allText({ texts, post }: Pick<RuleInput, "texts" | "post">): string[] {
   return [...texts, post?.contact ?? "", post?.applicationLink ?? ""].filter((text) => text.trim() !== "");
 }
 
+/** What we can say about each link, for the student to see. */
+export function describeLinks({ texts, post, links }: Pick<RuleInput, "texts" | "post" | "links">): LinkReport[] {
+  return judgeLinks(scanIdentifiers(allText({ texts, post }).join("\n")).found.url, texts.join("\n"), post && (post.company ?? ""), links);
+}
+
 /** Runs every rule on the whole post or conversation. Strong signs come first. */
 export function runRules(input: RuleInput): RuleHit[] {
   const { texts, post } = input;
@@ -323,7 +334,14 @@ export function runRules(input: RuleInput): RuleHit[] {
   if (hosts.some(isShortener)) add("short_link", "warning", "It uses a shortened link that hides where it goes.");
 
   const imitated = hosts.map(imitatedCompany).find((name) => name !== null);
-  if (imitated) add("imitation_link", "warning", `A link uses the name ${imitated}, but it is not a ${imitated} website we recognise.`);
+  if (imitated) add("imitation_link", "warning", `A link uses the name ${imitated}, but it is not a known ${imitated} website.`);
+
+  for (const { verdict, note, host, leadsTo, company } of describeLinks(input)) {
+    // The imitation rule already covers a link that uses the company's name.
+    if (verdict === "mismatch" && !(company !== null && imitatedCompany(host) === company)) add("company_link_mismatch", "warning", `Check the link ${host}${leadsTo ? ` (opens ${leadsTo})` : ""}. ${note}`);
+    if (verdict === "elsewhere") add("link_goes_elsewhere", "warning", `A link is misleading. ${note}`);
+    if (verdict === "missing") add("link_missing", "warning", `The website ${host} doesn't exist.`);
+  }
 
   const claimed = found.email.some(isFreeEmail) ? claimedCompany(texts.join("\n"), post?.company) : null;
   if (claimed) add("free_email_big_company", "warning", `It claims to be from ${claimed} but uses a free email address.`);

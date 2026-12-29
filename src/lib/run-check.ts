@@ -3,6 +3,7 @@ import { hasAllowedDomain, parseDomains } from "./auth-rules";
 import { type CheckResult, type PostInput, checkPost } from "./detector/decide";
 import { type CampusMatch, identifiersIn } from "./detector/rules";
 import type { Identifier } from "./detector/identifiers";
+import { lookUpLinks } from "./link-lookup";
 import { addStudentReports } from "./posts/reports";
 import type { Database, Json } from "./supabase/types";
 
@@ -49,7 +50,9 @@ export async function runPostCheck(admin: Admin, postId: string): Promise<PostCh
     feeReason: post.fee_reason ?? "",
   };
   const identifiers = identifiersIn({ texts: [input.role, input.description, input.feeReason ?? ""], post: input }).filter(notCollegeEmail);
-  let check = checkPost(input, await findCampusMatches(admin, identifiers, postId));
+  const urls = identifiers.filter(({ type }) => type === "url").map(({ value }) => value);
+  const [matches, links] = await Promise.all([findCampusMatches(admin, identifiers, postId), lookUpLinks(urls)]);
+  let check = checkPost(input, matches, links);
   if (post.status === "hidden" && post.revision === post.hidden_revision) {
     const { data: reports, error: reportsError } = await admin.from("post_reports").select("type, amount, upi_id").eq("internship_id", postId).eq("round", post.times_hidden - 1);
     if (reportsError) throw new Error(`Could not load the reports: ${reportsError.message}`);

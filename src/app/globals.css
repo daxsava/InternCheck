@@ -32,7 +32,7 @@
 @layer base {
   html {
     /* Keeps focused fields clear of the phone tab bar. */
-    scroll-padding-block: 2rem 7rem;
+    scroll-padding-block: 6rem 7rem;
     /* With this set, the clip on the body applies to the body itself, so an animation can never widen the page. */
     overflow-x: hidden;
   }

@@ -6,6 +6,7 @@ import { CheckSummary, type ShownCheck } from "@/components/check-result";
 import { paperFor } from "@/components/flyer";
 import { SampleTag } from "@/components/sample-tag";
 import { formatDate, todayInIndia } from "@/lib/dates";
+import { applyLinkFits } from "@/lib/detector/links";
 import { moneyReportText } from "@/lib/posts/money-reports";
 import { MODES } from "@/lib/posts/schema";
 import { requireStudent } from "@/lib/session";
@@ -93,7 +94,7 @@ export default async function InternshipPage({ params }: PageProps<"/internships
         </section>
       </div>
 
-      <div className="min-w-0 space-y-6 lg:sticky lg:top-6">
+      <div className="min-w-0 space-y-6 lg:sticky lg:top-24">
         {/* A draft has changed since its last check, so the old result no longer fits. */}
         {check && post.status !== "draft" && <CheckSummary check={check} />}
 
@@ -107,6 +108,9 @@ export default async function InternshipPage({ params }: PageProps<"/internships
                   Apply<span className="sr-only"> (opens in a new tab)</span>
                 </a>
                 <p className="mt-2 break-all text-center text-sm text-muted">Opens {new URL(post.application_link).host} in a new tab.</p>
+                {!applyLinkFits(post.application_link, post.company) && (
+                  <p className="mt-2 rounded-xl bg-warn-soft p-4 font-medium">This address doesn&apos;t include the company&apos;s name. Check that it&apos;s really theirs before you share any details.</p>
+                )}
               </>
             ) : (
               <p className="panel font-bold">To apply, use the contact above.</p>

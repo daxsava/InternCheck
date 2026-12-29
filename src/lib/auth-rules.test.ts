@@ -12,9 +12,9 @@ describe("email domains", () => {
 });
 
 describe("page to open after sign-in", () => {
-  it.each(["/check", "/internships/new?x=1"])("keeps %s", (path) => expect(safeNextPath(path)).toBe(path));
+  it.each(["/internships", "/internships/new?x=1"])("keeps %s", (path) => expect(safeNextPath(path)).toBe(path));
   it.each(["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "/\t/evil.example", "", null])("replaces %j", (path) =>
-    expect(safeNextPath(path)).toBe("/internships"),
+    expect(safeNextPath(path)).toBe("/check"),
   );
 });
 

@@ -12,9 +12,9 @@ export function hasAllowedDomain(email: string, domains: string[]): boolean {
   return domains.includes(email.slice(email.lastIndexOf("@") + 1).toLowerCase());
 }
 
-/** Only pages on this site, so a link cannot send someone elsewhere after they sign in. */
+/** Only pages on this site, so a link cannot send someone elsewhere after they sign in. The checker comes first by default. */
 export function safeNextPath(value: unknown): string {
-  if (typeof value !== "string" || !/^\/(?![/\\])/.test(value) || /[\u0000-\u001f\\]/.test(value)) return "/internships";
+  if (typeof value !== "string" || !/^\/(?![/\\])/.test(value) || /[\u0000-\u001f\\]/.test(value)) return "/check";
   return value;
 }
 

@@ -4,6 +4,7 @@ import { hostOf, scanIdentifiers } from "./identifiers";
 import { isFreeEmail } from "./companies";
 import { MODEL_VERSION, type ModelScore, THRESHOLDS, scoreText } from "./model";
 import type { Result } from "./labels";
+import type { LinkLookup } from "./links";
 import { type CampusMatch, type RuleHit, runRules } from "./rules";
 
 export { GOOD_TO_GO_NOTE, RESULT_LABELS, type Result } from "./labels";
@@ -94,9 +95,9 @@ function decide(modelTexts: string[], hits: RuleHit[], missing: string[], shortT
   };
 }
 
-export function checkPost(post: PostInput, campusMatches: CampusMatch[] = []): CheckResult {
+export function checkPost(post: PostInput, campusMatches: CampusMatch[] = [], links: LinkLookup[] = []): CheckResult {
   const text = `${post.role}\n${post.description}`;
-  const hits = runRules({ texts: [text, post.feeReason ?? ""], post, campusMatches });
+  const hits = runRules({ texts: [text, post.feeReason ?? ""], post, campusMatches, links });
   const missing = missingDetails(post);
   const hint = "A longer description of the work, the team and how students are selected";
   const check = decide([text], hits, missing, hint);
@@ -108,11 +109,11 @@ export function checkPost(post: PostInput, campusMatches: CampusMatch[] = []): C
  * Checks a pasted message, or a conversation with the oldest message first. It looks at the conversation
  * as it stood after each message, so a harmless later message can never clear an earlier warning.
  */
-export function checkMessages(messages: string[], campusMatches: CampusMatch[] = []): CheckResult {
+export function checkMessages(messages: string[], campusMatches: CampusMatch[] = [], links: LinkLookup[] = []): CheckResult {
   const stages = messages.map((_, i) => messages.slice(0, i + 1));
-  const hits = runRules({ texts: messages, campusMatches });
+  const hits = runRules({ texts: messages, campusMatches, links });
   for (const texts of stages.slice(0, -1).reverse()) {
-    for (const hit of runRules({ texts })) if (!hits.some(({ id }) => id === hit.id)) hits.push(hit);
+    for (const hit of runRules({ texts, links })) if (!hits.some(({ id }) => id === hit.id)) hits.push(hit);
   }
   return decide(stages.map((texts) => texts.join("\n")), hits, [], "More of the message, or the full conversation");
 }

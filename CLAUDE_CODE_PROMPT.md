@@ -168,7 +168,7 @@ Create SQL migrations in `supabase/migrations/`:
 
 - Turn on Row Level Security for every table. Students can edit only their own posts, and only `live` posts are visible to others.
 - Run the check on the server for every publish and every edit of a live post. Never trust a result or status sent from the browser. Database policies must stop a student from setting a post to `live` directly.
-- Validate all input with Zod. Accept only `http` and `https` links, and never fetch a submitted link from the server.
+- Validate all input with Zod. Accept only `http` and `https` links, and open a submitted link only through `src/lib/link-lookup.ts`, which refuses private addresses, other ports and long redirect chains. (Changed on 29 December: links are now checked for where they lead.)
 - Limit checks to 20 per user per hour. Each message added to a conversation counts as one check.
 - Keep the Supabase service key on the server. Put secrets in `.env.local`, never commit them, and provide `.env.example`.
 - Process screenshots in the browser only. Do not upload or store them. Remind students to hide OTPs and account numbers.

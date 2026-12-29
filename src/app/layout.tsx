@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Internships shared by PDEU students, checked for scams before you see them.",
 };
 
-export const viewport: Viewport = { themeColor: "#1540d6", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

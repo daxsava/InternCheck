@@ -6,7 +6,7 @@ import { SpotTheScam } from "./home/spot-the-scam";
 
 const STEPS = [
   { paper: "bg-flyer-yellow", title: "A student shares an internship", text: "They fill in the company, role, stipend and how to apply." },
-  { paper: "bg-flyer-sky", title: "Our bot checks it", text: "It looks for fees, OTP requests, rushed deadlines and details other students have reported." },
+  { paper: "bg-flyer-sky", title: "Our bot checks it", text: "It looks for fees, OTP requests, links that don't match the company and details other students have reported." },
   { paper: "bg-flyer-mint", title: "You see it and apply", text: "Posts with scam signs stay off the board. If anyone asks you to pay later, report it here." },
 ];
 
@@ -22,11 +22,11 @@ export default function Home() {
             <p className="mt-7 max-w-xl text-xl font-medium">Internships shared by PDEU students, checked for scams before you see them.</p>
             <p className="mt-2 max-w-xl text-white/85">We built the scam detector ourselves. It can miss things, so stay alert.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/internships" className="button-marker">
-                Browse internships
-              </Link>
-              <Link href="/check" className="inline-flex min-h-12 items-center rounded-full border-2 border-white/60 px-6 font-bold hover:border-white hover:bg-white/10">
+              <Link href="/check" className="button-marker min-h-14 px-8 text-lg">
                 Check a message
+              </Link>
+              <Link href="/internships" className="inline-flex min-h-14 items-center rounded-full border-2 border-white/60 px-7 text-lg font-bold hover:border-white hover:bg-white/10">
+                Browse internships
               </Link>
             </div>
           </div>

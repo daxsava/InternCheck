@@ -2,7 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { type CheckResult, checkMessages } from "./detector/decide";
 import { type Identifier, findIdentifiers, normaliseUrl, reportableIdentifiers } from "./detector/identifiers";
-import { identifiersIn } from "./detector/rules";
+import type { LinkReport } from "./detector/links";
+import { describeLinks, identifiersIn } from "./detector/rules";
+import { lookUpLinks } from "./link-lookup";
 import { findCampusMatches, notCollegeEmail } from "./run-check";
 import type { Database } from "./supabase/types";
 
@@ -27,7 +29,7 @@ export interface FoundIdentifier extends Identifier {
 
 export type ConversationOutcome =
   | { kind: "failed"; message: string }
-  | { kind: "checked"; check: Pick<CheckResult, "result" | "reasons" | "missing" | "riskScore">; identifiers: FoundIdentifier[] };
+  | { kind: "checked"; check: Pick<CheckResult, "result" | "reasons" | "missing" | "riskScore">; identifiers: FoundIdentifier[]; links: LinkReport[] };
 
 /** Adds campus reports to identifiers, and whether this student has reported each one. */
 async function describeIdentifiers(student: Client, admin: Client, identifiers: Identifier[]): Promise<FoundIdentifier[]> {
@@ -50,8 +52,9 @@ export async function checkConversation(student: Client, admin: Client, studentI
   if (!allowed) return { kind: "failed", message: "You've used your 20 checks for this hour. Your text is still here, so try again later." };
 
   const found = identifiersIn({ texts: parsed.data }).filter((item) => item.value.length >= 3 && item.value.length <= 500 && notCollegeEmail(item)).slice(0, MAX_IDENTIFIERS);
-  const identifiers = await describeIdentifiers(student, admin, found);
-  const { result, reasons, missing, riskScore, modelVersion } = checkMessages(parsed.data, identifiers);
+  const urls = found.filter(({ type }) => type === "url").map(({ value }) => value);
+  const [identifiers, lookups] = await Promise.all([describeIdentifiers(student, admin, found), lookUpLinks(urls)]);
+  const { result, reasons, missing, riskScore, modelVersion } = checkMessages(parsed.data, identifiers, lookups);
 
   const { error } = await admin.from("checks").insert({
     user_id: studentId,
@@ -61,7 +64,7 @@ export async function checkConversation(student: Client, admin: Client, studentI
     model_version: modelVersion,
   });
   if (error) throw new Error("Could not save the result");
-  return { kind: "checked", check: { result, reasons, missing, riskScore }, identifiers };
+  return { kind: "checked", check: { result, reasons, missing, riskScore }, identifiers, links: describeLinks({ texts: parsed.data, links: lookups }).slice(0, MAX_IDENTIFIERS) };
 }
 
 /** True when the value is exactly what our own scanner would have found. */
