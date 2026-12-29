@@ -197,6 +197,8 @@ const PRESSURE = new RegExp(
   ].join("|"),
 );
 
+const OFFER_LETTER = /\b(?:offer|appointment|joining|confirmation|selection|welcome) letter\b|\bletter of (?:offer|appointment)\b/;
+const SELECTED = /\byou (?:are|were|have been|'?ve been) (?:\w+ )?(?:selected|shortlisted|hired|chosen)\b/;
 const NO_INTERVIEW =
   /\b(?:without|no|bina)\s+(?:any |an |a |kisi )?interviews?\b|\bdirect(?:ly)?\s+(?:selection|joining|selected|hired|hiring|offer letter)\b|\b(?:selected|hired|shortlisted) directly\b|\binterview (?:is )?(?:not (?:required|needed)|nahi)\b/;
 
@@ -325,9 +327,11 @@ export function runRules(input: RuleInput): RuleHit[] {
   if (fees.length > 0) add("asks_fee", "warning", feeReason(fees));
   if (post?.chargesFee === "yes") add("poster_says_fee", "warning", "The person who posted this says the company charges money.");
 
-  const offer = findAll(segments, /\b(?:offer|appointment|joining|confirmation) letter\b|\bletter of (?:offer|appointment)\b/)[0];
-  if (offer && fees.some((fee) => comesAfter(fee, offer))) {
+  const isBefore = (sign: (typeof fees)[number]) => fees.some((fee) => comesAfter(fee, sign));
+  if (findAll(segments, OFFER_LETTER).some(isBefore)) {
     add("offer_then_payment", "warning", "It mentions an offer letter and then asks for money. This is a common scam pattern.");
+  } else if (findAll(segments, SELECTED, (segment, start) => !/\b(?:if|once|when|after|until|unless)\b[^,.]*$/.test(segment.text.slice(0, start))).some(isBefore)) {
+    add("offer_then_payment", "warning", "It says you are selected and then asks for money. This is a common scam pattern.");
   }
 
   const skipsInterview = segments.some((segment) =>

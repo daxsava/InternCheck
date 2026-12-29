@@ -41,7 +41,7 @@ export async function readPdf(file: File, onProgress: (percent: number) => void)
       progress(0);
       const page = await pdf.getPage(number);
       const [content, notes] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
-      const pieces = content.items.flatMap((item) => ("str" in item ? [{ str: item.str, hasEOL: item.hasEOL, y: item.transform[5] as number, height: item.height }] : []));
+      const pieces = content.items.flatMap((item) => ("str" in item ? [{ str: item.str, hasEOL: item.hasEOL, x: item.transform[4] as number, y: item.transform[5] as number, width: item.width, height: item.height }] : []));
       let text = linesToText(pieces);
       if (looksScanned(text)) {
         const viewport = page.getViewport({ scale: SCAN_WIDTH / page.getViewport({ scale: 1 }).width });

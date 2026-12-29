@@ -184,6 +184,10 @@ describe("conversations", () => {
     const before = ids([start, selected, deposit]);
     expect(ids([start, selected, deposit, "Thank you, have a nice day!", "There is no other fee."])).toEqual(expect.arrayContaining(before));
   });
+  it("notices a selection followed by a fee, without the words offer letter", () => {
+    expect(ids(["You have been selected for the Internship Program. To confirm your enrolment, you are required to pay 1594/- online."])).toEqual(expect.arrayContaining(["asks_fee", "offer_then_payment"]));
+    expect(ids(["If you are selected, we will email you. The course fee is ₹500."])).not.toContain("offer_then_payment");
+  });
   it("uses message order", () => expect(ids([deposit, selected])).not.toContain("offer_then_payment"));
   it("a normal hiring conversation triggers nothing", () => {
     expect(
