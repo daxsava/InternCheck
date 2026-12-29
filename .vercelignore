@@ -1,0 +1,13 @@
+# Only what the site needs is uploaded. Everything else, including raw data, screenshots and secrets, stays here.
+/*
+!/src
+!/public
+!/scripts
+!/package.json
+!/package-lock.json
+!/next.config.ts
+!/postcss.config.mjs
+!/tsconfig.json
+!/vercel.json
+/public/ocr
+.DS_Store

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Team | TODO: team name and members |
-| Live site | TODO: link |
+| Live site | <https://interncheck-khaki.vercel.app> |
 | Demo video | TODO: link |
 
 ## The problem
@@ -149,6 +149,16 @@ Students sign in with their college Google account. The website and the database
 3. Put the client ID and secret in `.env.local`, then run `npm run db:stop` and `npm run db:start`.
 
 When hosted, add `https://<project-ref>.supabase.co/auth/v1/callback` as a second redirect URI. Enter the ID and secret in Supabase under **Authentication > Sign In / Providers > Google**, and add `https://<your-site>/auth/callback` to Supabase's redirect URLs. Publish the Google app, because in testing mode only the test users you list can sign in.
+
+### Put it online
+
+The site runs on Vercel, with the database on Supabase.
+
+1. Create a Supabase project, then run `npx supabase login`, `npx supabase link` and `npx supabase db push`.
+2. In Supabase, set the site URL to your live address. Set up [Google sign-in](#google-sign-in) for it too.
+3. In Vercel, add every setting from the table above except `DEMO_PASSWORD` and the two Google ones. Use the live project's values.
+4. To add the demo data, put the live values and `DEMO_PASSWORD` in `.env.live`, then run `npx tsx --env-file=.env.live scripts/seed.ts`.
+5. Run `vercel deploy --prod`. [.vercelignore](.vercelignore) lists the only files that are uploaded.
 
 ### Other commands
 
