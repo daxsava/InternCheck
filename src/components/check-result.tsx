@@ -28,7 +28,6 @@ export interface ShownCheck {
   result: Result;
   reasons: { id: string; severity: "strong" | "warning"; reason: string }[];
   missing: string[];
-  riskScore: number | null;
 }
 
 /** The verdict as a rubber stamp. */
@@ -41,13 +40,9 @@ export function Stamp({ result, className = "" }: { result: Result; className?: 
   );
 }
 
-const TICKS = Array.from({ length: 25 }, (_, i) => i);
-
-/** The result, with its reasons before the score. */
+/** The result and its reasons. The score behind it is not shown, because a low number beside a warning reads as "probably fine". */
 export function CheckSummary({ check, headingRef, children }: { check: ShownCheck; headingRef?: React.Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const look = LOOK[check.result];
-  // A low wording score next to a warning reads as "probably fine", so it is only shown when it agrees.
-  const showScore = check.reasons.length === 0 || check.reasons.some(({ id }) => id === "model_high" || id === "model_medium");
   const reasons = [...check.reasons].sort((a, b) => Number(b.severity === "strong") - Number(a.severity === "strong"));
   return (
     <section aria-label="Check result" className={`rise rounded-2xl p-5 sm:p-6 ${look.soft}`}>
@@ -77,20 +72,6 @@ export function CheckSummary({ check, headingRef, children }: { check: ShownChec
           </ul>
         </>
       )}
-      {showScore && check.riskScore !== null && (
-        <div aria-hidden="true" className="mt-5 flex gap-[3px]">
-          {TICKS.map((tick) => (
-            <span key={tick} className={`h-4 flex-1 rounded-[2px] ${tick * 4 < check.riskScore! ? "bg-ink" : "bg-ink/15"}`} />
-          ))}
-        </div>
-      )}
-      <p className="mt-2 text-sm">
-        {check.riskScore === null
-          ? "Risk score: not enough text to score"
-          : showScore
-            ? `Risk score from the wording alone: ${check.riskScore} out of 100`
-            : "The wording looks ordinary. The reasons above are what matter."}
-      </p>
       {children}
     </section>
   );

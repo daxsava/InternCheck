@@ -31,7 +31,7 @@ export default async function InternshipPage({ params }: PageProps<"/internships
   // The database only returns live posts and the student's own.
   const { data: post, error } = await supabase
     .from("internships")
-    .select("*, poster:profiles!internships_poster_id_fkey(name), check:checks!internships_last_check_id_fkey(result, reasons, missing, risk_score)")
+    .select("*, poster:profiles!internships_poster_id_fkey(name), check:checks!internships_last_check_id_fkey(result, reasons, missing)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Could not load the post: ${error.message}`);
@@ -46,7 +46,6 @@ export default async function InternshipPage({ params }: PageProps<"/internships
     result: post.check.result,
     reasons: post.check.reasons as unknown as ShownCheck["reasons"],
     missing: post.check.missing as string[],
-    riskScore: post.check.risk_score,
   };
   const details: [string, string | null][] = [
     ["Stipend", post.stipend],
