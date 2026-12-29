@@ -237,7 +237,7 @@ On wording alone, the model misses about one scam in four, so the rules matter a
 - **It misses scams.** A scam that reads like a normal post can get through, and "No scam signs found" is not a guarantee.
 - **The training ads are old**, in English, and mostly from the US and UK. We have not measured the model on Indian, Hinglish or WhatsApp messages, where the rules do most of the work.
 - **The test had only 83 scams**, so the results could easily move by several points.
-- **It can't check facts.** It doesn't open links or confirm that a company exists. If a student says a company charges nothing, it can't know otherwise.
+- **It can't check every fact.** It opens links, but it can't confirm who owns a website or that a company exists. If a student says a company charges nothing, it can't know otherwise.
 - **Known companies only.** The checks for imitation links and free email addresses cover 32 large companies.
 - **Reports can be misused.** Three students working together could hide a genuine post, or get a real company's link treated as a danger sign. There is no admin to appeal to, but a poster can edit and recheck a hidden post once.
 - **Screenshots are read in English only**, and blurry photos will have mistakes.
