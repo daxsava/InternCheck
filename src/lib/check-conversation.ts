@@ -4,6 +4,7 @@ import { type CheckResult, checkMessages } from "./detector/decide";
 import { type Identifier, findIdentifiers, normaliseUrl, reportableIdentifiers } from "./detector/identifiers";
 import type { LinkReport } from "./detector/links";
 import { describeLinks, identifiersIn } from "./detector/rules";
+import { MAX_CONVERSATION_LENGTH, MAX_MESSAGE_LENGTH } from "./limits";
 import { lookUpLinks } from "./link-lookup";
 import { findCampusMatches, notCollegeEmail } from "./run-check";
 import type { Database } from "./supabase/types";
@@ -11,16 +12,13 @@ import type { Database } from "./supabase/types";
 type Client = SupabaseClient<Database>;
 
 export const MAX_MESSAGES = 15;
-/** Long enough for an offer letter of several pages. */
-export const MAX_MESSAGE_LENGTH = 20_000;
-const MAX_TOTAL = 40_000;
 const MAX_IDENTIFIERS = 30;
 
 const conversationSchema = z
   .array(z.string().trim().min(1, "Paste a message first.").max(MAX_MESSAGE_LENGTH, `Use ${MAX_MESSAGE_LENGTH} characters or fewer in each message.`))
   .min(1, "Paste a message first.")
-  .max(MAX_MESSAGES, `A conversation can have up to ${MAX_MESSAGES} messages. Clear it to start again.`)
-  .refine((messages) => messages.join("").length <= MAX_TOTAL, "This conversation is too long to check. Clear it and paste the most important messages.");
+  .max(MAX_MESSAGES, `A conversation can have up to ${MAX_MESSAGES} messages. Start a new check to continue.`)
+  .refine((messages) => messages.join("").length <= MAX_CONVERSATION_LENGTH, "This conversation is too long to check. Start a new check and paste the most important messages.");
 
 export interface FoundIdentifier extends Identifier {
   students: number;

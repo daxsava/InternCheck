@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { CheckSummary, ResultLabel } from "@/components/check-result";
-import { ScreenshotReader } from "@/components/screenshot-reader";
+import { FileIcon, FilePicker, type Source } from "@/components/file-picker";
 import type { FoundIdentifier } from "@/lib/check-conversation";
+import { MAX_MESSAGE_LENGTH } from "@/lib/limits";
 import { type Turn, clearConversation, loadConversation, saveConversation } from "@/lib/saved-conversation";
 import { checkMessagesAction } from "./actions";
 import { CampusReports } from "./campus-reports";
@@ -36,6 +37,8 @@ function Conversation({ studentId }: { studentId: string }) {
   const [turns, setTurns] = useState<Turn[]>(() => loadConversation(studentId));
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState<string>();
+  const [reading, setReading] = useState(false);
+  const [file, setFile] = useState<{ text: string; source: Source }>();
   const [pending, start] = useTransition();
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -59,16 +62,30 @@ function Conversation({ studentId }: { studentId: string }) {
       input.current?.focus();
       return;
     }
+    send(text);
+  }
+
+  /** A file goes straight to its result. Anything typed beside it is checked with it. */
+  function checkFile(text: string, source: Source) {
+    const all = [draft.trim(), text].filter(Boolean).join("\n");
+    const long = all.length > MAX_MESSAGE_LENGTH;
+    const notes = [source.note, long && "It is very long, so only the first part was checked."].filter(Boolean).join(" ");
+    send(all.slice(0, MAX_MESSAGE_LENGTH), { name: source.name, note: notes || undefined });
+  }
+
+  function send(text: string, source?: Source) {
+    setFile(source && { text, source });
     setMessage(undefined);
     start(async () => {
       try {
         const outcome = await checkMessagesAction([...turns.map((turn) => turn.text), text]);
         if (outcome.kind === "failed") return setMessage(outcome.message);
         justChecked.current = true;
-        update([...turns, { text, outcome }]);
+        update([...turns, { text, source, outcome }]);
         setDraft("");
+        setFile(undefined);
       } catch {
-        setMessage("We couldn't reach the server. Check your connection and try again. Your text is still here.");
+        setMessage("We couldn't reach the server. Check your connection and try again. Nothing was lost.");
       }
     });
   }
@@ -77,6 +94,7 @@ function Conversation({ studentId }: { studentId: string }) {
     clearConversation();
     setTurns([]);
     setDraft("");
+    setFile(undefined);
     setMessage(undefined);
     input.current?.focus();
   }
@@ -100,32 +118,47 @@ function Conversation({ studentId }: { studentId: string }) {
           {latest ? "Add a later message" : "Paste the message"}
         </label>
         <p id="message-hint" className="text-sm text-muted">
-          {latest ? "Did they send something after this? The bot rechecks the whole conversation." : "Include any links. Remove OTPs and account numbers first."}
+          {latest ? "Did the same person send something after this? The bot rechecks the whole conversation. For a different offer, start a new check." : "Include any links. Remove OTPs and account numbers first."}
         </p>
         <textarea
           ref={input}
           id="message"
           rows={latest ? 4 : 7}
-          maxLength={20_000}
+          maxLength={MAX_MESSAGE_LENGTH}
+          disabled={reading || pending}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           aria-describedby="message-hint message-problem"
           className="field"
         />
       </div>
-      <ScreenshotReader label="Or use a screenshot or PDF" useLabel="Use this text" onUse={(text) => setDraft((current) => (current.trim() ? `${current.trim()}\n${text}` : text))} />
+      {pending && file ? (
+        <div role="status" className="scan flex min-h-24 items-center gap-4 rounded-xl bg-brand-soft p-4">
+          <FileIcon className="size-12 shrink-0 text-brand" />
+          <div className="min-w-0">
+            <p className="truncate font-bold">{file.source.name}</p>
+            <p className="text-sm">Looking for scam signs…</p>
+          </div>
+        </div>
+      ) : (
+        <FilePicker label="Or add a screenshot or PDF" busy={pending} onReading={setReading} onText={checkFile} />
+      )}
       <div id="message-problem" role="alert">
-        {message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}
+        {message && (
+          <div className="rounded-xl bg-danger-soft p-4 text-danger">
+            <p>{message}</p>
+            {file && (
+              <button type="button" onClick={() => send(file.text, file.source)} className="min-h-11 cursor-pointer break-all text-left font-bold underline">
+                Try {file.source.name} again
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <div className="flex flex-wrap gap-3">
-        <button className={`button ${latest ? "" : "min-h-14 w-full text-lg"}`} disabled={pending}>
+        <button className={`button ${latest ? "" : "min-h-14 w-full text-lg"}`} disabled={pending || reading}>
           {pending ? "Checking…" : latest ? "Check again" : "Check message"}
         </button>
-        {latest && (
-          <button type="button" onClick={clear} disabled={pending} className="button-quiet">
-            Clear conversation
-          </button>
-        )}
       </div>
     </form>
   );
@@ -149,7 +182,7 @@ function Conversation({ studentId }: { studentId: string }) {
                 <button
                   key={label}
                   type="button"
-                  disabled={pending}
+                  disabled={pending || reading}
                   onClick={() => {
                     setDraft(text);
                     setMessage(undefined);
@@ -169,14 +202,33 @@ function Conversation({ studentId }: { studentId: string }) {
 
   return (
     <>
-      <h1 className="title">Your check</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="title">Your check</h1>
+        <button type="button" onClick={clear} disabled={pending || reading} className="button">
+          New check
+        </button>
+      </div>
       <div className="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
         <ol aria-label="Conversation" className="min-w-0 space-y-4">
           {turns.map((turn, i) => (
             <li key={i} className="space-y-2.5">
               <div className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
                 <p className="text-sm font-medium text-white/85">Message {i + 1}</p>
-                <p tabIndex={0} className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
+                {turn.source ? (
+                  <>
+                    <p className="flex items-center gap-2 font-bold">
+                      <FileIcon className="size-6 shrink-0" />
+                      <span className="min-w-0 break-all">{turn.source.name}</span>
+                    </p>
+                    {turn.source.note && <p className="mt-1 text-sm">{turn.source.note}</p>}
+                    <details className="mt-1 text-sm">
+                      <summary className="min-h-11 cursor-pointer content-center font-medium underline">See what the bot read</summary>
+                      <p tabIndex={0} className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
+                    </details>
+                  </>
+                ) : (
+                  <p tabIndex={0} className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
+                )}
               </div>
               {turn !== latest && <ResultLabel result={turn.outcome.check.result} />}
             </li>
@@ -184,7 +236,7 @@ function Conversation({ studentId }: { studentId: string }) {
           {pending && (
             <li className="rise">
               <p className="scan ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
-                <span className="line-clamp-6 whitespace-pre-line break-words">{draft}</span>
+                <span className="line-clamp-6 whitespace-pre-line break-words">{file?.source.name ?? draft}</span>
               </p>
             </li>
           )}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckSummary } from "@/components/check-result";
 import { Flyer } from "@/components/flyer";
-import { ScreenshotReader } from "@/components/screenshot-reader";
+import { FilePicker, type Source } from "@/components/file-picker";
 import { formatDate } from "@/lib/dates";
 import type { Result } from "@/lib/detector/labels";
 import { fieldsFromText, fillEmpty } from "@/lib/posts/from-screenshot";
@@ -76,11 +76,11 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
     });
   }
 
-  function useScreenshotText(text: string) {
+  function fillFrom(text: string, source: Source) {
     const next = fillEmpty(form, fieldsFromText(text));
     setForm(next.form);
     const cut = next.filled.includes("description") && text.length > 5000 ? " Only the first 5,000 characters fit in the description. If the rest mentions a fee or documents, add that part." : "";
-    setFilled(next.filled.length > 0 ? `Filled in: ${next.filled.map((key) => NAMES[key]).join(", ")}. Please check them.${cut}` : "We didn't find anything for your empty fields.");
+    setFilled(next.filled.length > 0 ? `Filled in from ${source.name}: ${next.filled.map((key) => NAMES[key]).join(", ")}. Please check them.${cut}${source.note ? ` ${source.note}` : ""}` : `We didn't find anything in ${source.name} for your empty fields.`);
   }
 
   const live = checked?.status === "live";
@@ -125,8 +125,8 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
       <div className="min-w-0 space-y-8">
       {summary}
       <div className="panel">
-        <ScreenshotReader label="Screenshot or PDF (optional)" useLabel="Fill the form" onUse={useScreenshotText} />
-        <p role="status" className="text-sm font-medium">
+        <FilePicker label="Fill the form from a screenshot or PDF" busy={pending} onText={fillFrom} />
+        <p role="status" className="mt-3 break-words text-sm font-medium empty:hidden">
           {filled}
         </p>
       </div>

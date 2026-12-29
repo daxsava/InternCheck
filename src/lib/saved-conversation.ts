@@ -6,6 +6,8 @@ type Checked = Extract<ConversationOutcome, { kind: "checked" }>;
 
 export interface Turn {
   text: string;
+  /** The screenshot or PDF the text was read from. */
+  source?: { name: string; note?: string };
   outcome: Checked;
 }
 

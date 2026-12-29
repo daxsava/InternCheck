@@ -49,7 +49,7 @@ describe("conversations", () => {
     expect(result.result).toBe("SCAM");
     expect(result.reasons[0]?.reason).toContain("reported by 4 students");
   });
-  it.each([[[]], [["  "]], ["text"], [null], [["a".repeat(20_001)]], [Array(16).fill("hi")], [Array(3).fill("a".repeat(15_000))]])("refuses bad input %#", async (input) => {
+  it.each([[[]], [["  "]], ["text"], [null], [["a".repeat(40_001)]], [Array(16).fill("hi")], [Array(4).fill("a".repeat(15_001))]])("refuses bad input %#", async (input) => {
     expect((await checkConversation(me.client, admin, me.id, input)).kind).toBe("failed");
   });
   it("reads a long offer letter to the end", async () => {
