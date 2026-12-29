@@ -14,6 +14,9 @@ export async function Header() {
           <Link href="/internships" className="py-2.5 hover:text-brand">
             Internships
           </Link>
+          <Link href="/internships/new" className="py-2.5 hover:text-brand">
+            Post
+          </Link>
           {student ? (
             <form action={signOut}>
               <button className="cursor-pointer py-2.5 hover:text-brand" title={`Signed in as ${student.name}`}>

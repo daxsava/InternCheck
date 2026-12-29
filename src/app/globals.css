@@ -11,6 +11,12 @@
   --color-brand-soft: #e5edf9;
   --color-danger: #a62b1f;
   --color-danger-soft: #fbeae7;
+  --color-warn: #875200;
+  --color-warn-soft: #fcf1d9;
+  --color-good: #1b6a45;
+  --color-good-soft: #e4f3ea;
+  --color-wait: #47505a;
+  --color-wait-soft: #e9ecee;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
 }
 

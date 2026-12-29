@@ -3,17 +3,10 @@
 import { hostOf, scanIdentifiers } from "./identifiers";
 import { isFreeEmail } from "./companies";
 import { MODEL_VERSION, THRESHOLDS, scoreText } from "./model";
+import type { Result } from "./labels";
 import { type CampusMatch, type RuleHit, runRules } from "./rules";
 
-export type Result = "SCAM" | "CANT_SAY" | "MIGHT_BE_SCAM" | "GOOD_TO_GO";
-
-export const RESULT_LABELS: Record<Result, string> = {
-  SCAM: "Scam detected",
-  MIGHT_BE_SCAM: "Might be a scam",
-  CANT_SAY: "Can't say yet",
-  GOOD_TO_GO: "No scam signs found",
-};
-export const GOOD_TO_GO_NOTE = "This is not a guarantee. Never pay to get an internship.";
+export { GOOD_TO_GO_NOTE, RESULT_LABELS, type Result } from "./labels";
 
 /** The model was trained on ads with at least this many words. */
 const MIN_WORDS = 10;

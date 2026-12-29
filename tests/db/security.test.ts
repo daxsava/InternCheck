@@ -3,39 +3,10 @@
  * Needs: npm run db:start, and .env.local.
  */
 import { randomUUID } from "node:crypto";
-import { type SupabaseClient, createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_POSTS } from "../../scripts/demo-posts";
 import { runPostCheck } from "../../src/lib/run-check";
-import type { Database } from "../../src/lib/supabase/types";
-
-process.loadEnvFile(".env.local");
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-if (!/^http:\/\/(?:127\.0\.0\.1|localhost):/.test(url)) throw new Error("These tests only run against a local database");
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-
-type Client = SupabaseClient<Database>;
-const options = { auth: { persistSession: false, autoRefreshToken: false } };
-const admin: Client = createClient<Database>(url, process.env.SUPABASE_SECRET_KEY!, options);
-const anon: Client = createClient<Database>(url, key, options);
-
-interface Student {
-  id: string;
-  client: Client;
-}
-const created: string[] = [];
-
-async function newStudent(): Promise<Student> {
-  const email = `test-${randomUUID()}@test.example`;
-  const password = randomUUID();
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { is_demo: true }, user_metadata: { name: "Test Student" } });
-  if (error) throw error;
-  created.push(data.user.id);
-  const client = createClient<Database>(url, key, options);
-  const signIn = await client.auth.signInWithPassword({ email, password });
-  if (signIn.error) throw signIn.error;
-  return { id: data.user.id, client };
-}
+import { type Student, admin, anon, newStudent, removeStudents } from "./helpers";
 
 const content = (index: number) => {
   const post = DEMO_POSTS[index]!;
@@ -74,9 +45,7 @@ let others: Student[];
 beforeAll(async () => {
   [poster, a, b, c, ...others] = await Promise.all(Array.from({ length: 7 }, newStudent)) as [Student, Student, Student, Student, ...Student[]];
 });
-afterAll(async () => {
-  await Promise.all(created.map((id) => admin.auth.admin.deleteUser(id)));
-});
+afterAll(removeStudents);
 
 describe("publishing", () => {
   it("cannot be done by writing the status directly", async () => {
