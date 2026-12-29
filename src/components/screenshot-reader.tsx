@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AreaPicker } from "@/components/area-picker";
 import { type Area, MAX_IMAGE_MB, WHOLE_IMAGE, readScreenshot } from "@/lib/ocr";
+import { LockedPdfError, MAX_PDF_MB, type PdfReading, isPdf, readPdf } from "@/lib/pdf";
 
 type State = { step: "idle" | "ready" } | { step: "reading"; percent: number } | { step: "failed"; message: string };
 interface Picture {
@@ -11,11 +12,12 @@ interface Picture {
   area: Area;
 }
 
-/** Picks a screenshot, finds and reads the message in the browser, and lets the student correct it before using it. */
+/** Picks a screenshot or PDF, finds and reads the message in the browser, and lets the student correct it before using it. */
 export function ScreenshotReader({ label, useLabel, onUse }: { label: string; useLabel: string; onUse: (text: string) => void }) {
   const [state, setState] = useState<State>({ step: "idle" });
   const [text, setText] = useState("");
   const [picture, setPicture] = useState<Picture>();
+  const [pdf, setPdf] = useState<{ name: string; reading?: PdfReading }>();
   const [drawing, setDrawing] = useState(false);
   const latest = useRef(0);
   const url = picture?.url;
@@ -25,6 +27,7 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
   function reset() {
     latest.current++;
     setPicture(undefined);
+    setPdf(undefined);
     setDrawing(false);
     setText("");
     setState({ step: "idle" });
@@ -33,9 +36,29 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
   function choose(file: File | undefined) {
     if (!file) return;
     reset();
-    if (!file.type.startsWith("image/")) return setState({ step: "failed", message: "Choose an image, such as a PNG or JPG." });
-    if (file.size > MAX_IMAGE_MB * 1024 * 1024) return setState({ step: "failed", message: `Choose an image smaller than ${MAX_IMAGE_MB} MB.` });
+    if (!isPdf(file) && !file.type.startsWith("image/")) return setState({ step: "failed", message: "Choose an image, such as a PNG or JPG, or a PDF." });
+    const limit = isPdf(file) ? MAX_PDF_MB : MAX_IMAGE_MB;
+    if (file.size > limit * 1024 * 1024) return setState({ step: "failed", message: `Choose a file smaller than ${limit} MB.` });
+    if (isPdf(file)) return void readDocument(file);
     void read({ file, url: URL.createObjectURL(file), area: WHOLE_IMAGE });
+  }
+
+  async function readDocument(file: File) {
+    const turn = ++latest.current;
+    setPdf({ name: file.name });
+    setState({ step: "reading", percent: 0 });
+    try {
+      const reading = await readPdf(file, (percent) => turn === latest.current && setState({ step: "reading", percent }));
+      if (turn !== latest.current) return;
+      if (!reading.text) return setState({ step: "failed", message: "We couldn't find any text in that PDF. Try a screenshot of it, or type the details." });
+      setPdf({ name: file.name, reading });
+      setText(reading.text);
+      setState({ step: "ready" });
+    } catch (error) {
+      if (turn !== latest.current) return;
+      const locked = error instanceof LockedPdfError;
+      setState({ step: "failed", message: locked ? "That PDF needs a password, so we can't read it. Open it yourself and use a screenshot instead." : "We couldn't read that PDF. Try a screenshot of it, or type the details." });
+    }
   }
 
   async function read(next: Picture, area?: Area) {
@@ -69,7 +92,7 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
       <input
         id="screenshot"
         type="file"
-        accept="image/*"
+        accept="image/*,application/pdf,.pdf"
         aria-describedby="screenshot-hint"
         disabled={reading}
         onChange={(event) => {
@@ -99,7 +122,7 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
         </div>
       )}
       <div role="status" className="mt-2 text-sm">
-        {state.step === "reading" && `Reading the screenshot… ${state.percent}%`}
+        {state.step === "reading" && `Reading the ${pdf ? "PDF" : "screenshot"}… ${state.percent}%`}
         {state.step === "failed" && <p className="font-medium text-danger">{state.message}</p>}
       </div>
       {state.step === "ready" && (
@@ -107,7 +130,13 @@ export function ScreenshotReader({ label, useLabel, onUse }: { label: string; us
           <label htmlFor="screenshot-text" className="font-bold">
             Check the text we found
           </label>
-          <p className="text-sm text-muted">Check amounts first, because ₹ is easy to misread. Remove anything private.</p>
+          {pdf?.reading && (
+            <p className="break-words text-sm">
+              From <strong>{pdf.name}</strong>
+              {pdf.reading.pages > pdf.reading.pagesRead && `. It has ${pdf.reading.pages} pages, and we read only the first ${pdf.reading.pagesRead}`}
+            </p>
+          )}
+          <p className="text-sm text-muted">{pdf?.reading?.scanned === false ? "" : "Check amounts first, because ₹ is easy to misread. "}Remove anything private.</p>
           <textarea id="screenshot-text" rows={10} value={text} onChange={(event) => setText(event.target.value)} className="field" />
           <div className="mt-3 flex flex-wrap gap-3">
             <button

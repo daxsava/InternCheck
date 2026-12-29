@@ -106,14 +106,14 @@ function Conversation({ studentId }: { studentId: string }) {
           ref={input}
           id="message"
           rows={latest ? 4 : 7}
-          maxLength={5000}
+          maxLength={20_000}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           aria-describedby="message-hint message-problem"
           className="field"
         />
       </div>
-      <ScreenshotReader label="Or use a screenshot" useLabel="Use this text" onUse={(text) => setDraft((current) => (current.trim() ? `${current.trim()}\n${text}` : text))} />
+      <ScreenshotReader label="Or use a screenshot or PDF" useLabel="Use this text" onUse={(text) => setDraft((current) => (current.trim() ? `${current.trim()}\n${text}` : text))} />
       <div id="message-problem" role="alert">
         {message && <p className="rounded-xl bg-danger-soft p-4 text-danger">{message}</p>}
       </div>

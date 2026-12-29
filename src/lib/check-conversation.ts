@@ -11,8 +11,9 @@ import type { Database } from "./supabase/types";
 type Client = SupabaseClient<Database>;
 
 export const MAX_MESSAGES = 15;
-export const MAX_MESSAGE_LENGTH = 5000;
-const MAX_TOTAL = 20_000;
+/** Long enough for an offer letter of several pages. */
+export const MAX_MESSAGE_LENGTH = 20_000;
+const MAX_TOTAL = 40_000;
 const MAX_IDENTIFIERS = 30;
 
 const conversationSchema = z

@@ -79,7 +79,8 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
   function useScreenshotText(text: string) {
     const next = fillEmpty(form, fieldsFromText(text));
     setForm(next.form);
-    setFilled(next.filled.length > 0 ? `Filled in: ${next.filled.map((key) => NAMES[key]).join(", ")}. Please check them.` : "We didn't find anything for your empty fields.");
+    const cut = next.filled.includes("description") && text.length > 5000 ? " Only the first 5,000 characters fit in the description. If the rest mentions a fee or documents, add that part." : "";
+    setFilled(next.filled.length > 0 ? `Filled in: ${next.filled.map((key) => NAMES[key]).join(", ")}. Please check them.${cut}` : "We didn't find anything for your empty fields.");
   }
 
   const live = checked?.status === "live";
@@ -124,7 +125,7 @@ export function PostEditor({ today, saved }: { today: string; saved?: { id: stri
       <div className="min-w-0 space-y-8">
       {summary}
       <div className="panel">
-        <ScreenshotReader label="Screenshot (optional)" useLabel="Fill the form" onUse={useScreenshotText} />
+        <ScreenshotReader label="Screenshot or PDF (optional)" useLabel="Fill the form" onUse={useScreenshotText} />
         <p role="status" className="text-sm font-medium">
           {filled}
         </p>

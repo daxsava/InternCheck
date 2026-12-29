@@ -24,14 +24,14 @@ It makes mistakes, so it never calls anything safe. See [Test results](#test-res
 
 - **Internship board** with search and filters for mode, pay and field.
 - **Posting with a check.** Problems are explained, and the student can correct the post without retyping it.
-- **Scam checker** for pasted messages and screenshots. Later messages can be added, because many scams only ask for money at the end.
+- **Scam checker** for pasted messages, screenshots and PDFs such as offer letters. Later messages can be added, because many scams only ask for money at the end.
 - **"What happened?" steps** for students who clicked a link, shared an OTP or paid.
 - **Student reports.** Three different students reporting a post hides it. A UPI ID, phone number, email address or link reported by three students counts as a strong danger sign everywhere.
 - **Link check.** The bot compares each link with the company named, then opens it on the server to see where it really leads and whether the website exists. It uses no outside service or API key.
 - **My posts**, where students can edit and recheck their own posts.
 - **Home page demo and game.** A scam chat is checked message by message, and visitors guess which of four messages are scams. The real detector gives every verdict.
 - **About the bot**, which shows the real test results and limits.
-- **Privacy.** Screenshots are read in the browser and never uploaded. Messages sent to the checker are not stored. Links in them are opened from our server, without the part after `?`.
+- **Privacy.** Screenshots and PDFs are read in the browser and never uploaded. Messages sent to the checker are not stored. Links in them are opened from our server, without the part after `?`.
 
 ### The four results
 
@@ -48,7 +48,7 @@ It makes mistakes, so it never calls anything safe. See [Test results](#test-res
 flowchart LR
   subgraph Browser
     UI[Pages and forms]
-    OCR[Screenshot reader<br/>Tesseract.js]
+    OCR[Screenshot and PDF reader<br/>Tesseract.js, pdf.js]
     OCR -->|text only| UI
   end
   subgraph Server[Next.js server]
@@ -240,7 +240,8 @@ On wording alone, the model misses about one scam in four, so the rules matter a
 - **It can't check every fact.** It opens links, but it can't confirm who owns a website or that a company exists. If a student says a company charges nothing, it can't know otherwise.
 - **Known companies only.** The checks for imitation links and free email addresses cover 32 large companies.
 - **Reports can be misused.** Three students working together could hide a genuine post, or get a real company's link treated as a danger sign. There is no admin to appeal to, but a poster can edit and recheck a hidden post once.
-- **Screenshots are read in English only**, and blurry photos will have mistakes.
+- **PDFs:** only the first 10 pages are read, and locked PDFs can't be opened.
+- **Screenshots and scanned PDFs are read in English only**, and blurry photos will have mistakes.
 
 ## If you are scammed
 
@@ -252,6 +253,7 @@ Call **1930**, the national cybercrime helpline, and contact your bank immediate
 - **Font:** [Archivo](https://fonts.google.com/specimen/Archivo), by Omnibus-Type
 - **Database and login:** [Supabase](https://supabase.com)
 - **Screenshot reading:** [Tesseract.js](https://github.com/naptha/tesseract.js)
+- **PDF reading:** [PDF.js](https://github.com/mozilla/pdf.js)
 - **Training:** [scikit-learn](https://scikit-learn.org), [pandas](https://pandas.pydata.org), [NumPy](https://numpy.org)
 - **Tools:** [TypeScript](https://www.typescriptlang.org), [Vitest](https://vitest.dev), [ESLint](https://eslint.org), [tsx](https://github.com/privatenumber/tsx)
 - **Data:** EMSCAD, the Employment Scam Aegean Dataset, University of the Aegean

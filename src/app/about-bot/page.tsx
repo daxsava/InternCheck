@@ -136,7 +136,7 @@ export default function AboutBotPage() {
       <section>
         <h2 className="subtitle">Your privacy</h2>
         <p className="mt-2">
-          Screenshots are read on your device and never uploaded. When you check a message, we save the result and which rules matched, but not the message. Our server opens the links in it to see where they lead, without sending your name or anything after a question mark in the link. Any UPI ID, phone
+          Screenshots and PDFs are read on your device and never uploaded. When you check a message, we save the result and which rules matched, but not the message. Our server opens the links in it to see where they lead, without sending your name or anything after a question mark in the link. Any UPI ID, phone
           number, email address or link you report is saved, and other students see only how many people reported it.
         </p>
       </section>
