@@ -9,6 +9,7 @@ import { moneyReportText } from "@/lib/posts/money-reports";
 import { MODES } from "@/lib/posts/schema";
 import { requireStudent } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { ReportPanel } from "./report-panel";
 
 export const metadata: Metadata = { title: "Internship" };
 
@@ -22,7 +23,7 @@ const NOT_ON_BOARD = {
 export default async function InternshipPage({ params }: PageProps<"/internships/[id]">) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  await requireStudent(`/internships/${id}`);
+  const student = await requireStudent(`/internships/${id}`);
 
   const supabase = await createClient();
   // The database only returns live posts and the student's own.
@@ -35,6 +36,9 @@ export default async function InternshipPage({ params }: PageProps<"/internships
   if (!post) notFound();
 
   const live = post.status === "live";
+  const own = post.poster_id === student.id;
+  const { data: report, error: reportError } = await supabase.from("post_reports").select("type").eq("internship_id", id).eq("reporter_id", student.id).maybeSingle();
+  if (reportError) throw new Error(`Could not load your report: ${reportError.message}`);
   const closed = post.deadline !== null && post.deadline < todayInIndia();
   const check: ShownCheck | null = post.check && {
     result: post.check.result,
@@ -86,7 +90,8 @@ export default async function InternshipPage({ params }: PageProps<"/internships
         <p className="mt-2 whitespace-pre-line break-words">{post.description || "No description given."}</p>
       </section>
 
-      {check && <CheckSummary check={check} />}
+      {/* A draft has changed since its last check, so the old result no longer fits. */}
+      {check && post.status !== "draft" && <CheckSummary check={check} />}
 
       {live && (
         <section className="space-y-3">
@@ -102,8 +107,14 @@ export default async function InternshipPage({ params }: PageProps<"/internships
           ) : (
             <p className="font-medium">To apply, use the contact above.</p>
           )}
-          <p className="rounded-lg bg-warn-soft p-4 font-medium">Asked to pay later? Stop. Never pay to get an internship.</p>
         </section>
+      )}
+      {live && !own && <ReportPanel postId={post.id} reported={report?.type ?? null} />}
+      {live && own && <p className="rounded-lg bg-warn-soft p-4 font-medium">Asked to pay later? Stop. Edit this post to say the company charges money.</p>}
+      {own && post.times_hidden < 2 && (
+        <Link href={`/internships/${post.id}/edit`} className="button-quiet">
+          Edit post
+        </Link>
       )}
     </article>
   );

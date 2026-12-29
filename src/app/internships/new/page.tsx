@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { todayInIndia } from "@/lib/dates";
 import { requireStudent } from "@/lib/session";
-import { PostEditor } from "./post-editor";
+import { PostEditor } from "../post-editor";
 
 export const metadata: Metadata = { title: "Post an internship" };
 

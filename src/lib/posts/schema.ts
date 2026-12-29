@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { todayInIndia } from "../dates";
+import type { Database } from "../supabase/types";
 
 export const FIELDS = [
   "Software", "Data", "Design", "Mechanical", "Electrical", "Civil", "Chemical", "Energy",
@@ -102,3 +103,23 @@ export const postSchema = z
   });
 
 export type ValidPost = z.output<typeof postSchema>;
+
+/** A saved post as the form shows it. */
+export function toForm(post: Database["public"]["Tables"]["internships"]["Row"]): PostForm {
+  return {
+    company: post.company,
+    role: post.role,
+    description: post.description,
+    field: post.field,
+    mode: post.mode ?? "",
+    location: post.location,
+    pay: post.is_paid === null ? "" : post.is_paid ? "paid" : "unpaid",
+    stipend: post.is_paid ? post.stipend : "",
+    deadline: post.deadline ?? "",
+    contact: post.contact,
+    applicationLink: post.application_link,
+    chargesFee: post.charges_fee,
+    feeAmount: post.fee_amount === null ? "" : String(post.fee_amount),
+    feeReason: post.fee_reason ?? "",
+  };
+}

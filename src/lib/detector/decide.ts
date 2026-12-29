@@ -23,7 +23,7 @@ export interface PostInput {
 }
 
 export interface Reason {
-  id: RuleHit["id"] | "model_high" | "model_medium";
+  id: RuleHit["id"] | "model_high" | "model_medium" | "student_reports";
   severity: RuleHit["severity"];
   reason: string;
 }

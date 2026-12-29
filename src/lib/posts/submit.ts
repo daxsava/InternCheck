@@ -10,7 +10,7 @@ type Client = SupabaseClient<Database>;
 export type SubmitOutcome =
   | { kind: "invalid"; errors: Partial<Record<keyof PostForm, string[]>> }
   | { kind: "failed"; message: string; postId?: string }
-  | { kind: "checked"; postId: string; status: PostStatus; check: Pick<CheckResult, "result" | "reasons" | "missing" | "riskScore"> };
+  | { kind: "checked"; postId: string; status: PostStatus; hiddenForGood: boolean; check: Pick<CheckResult, "result" | "reasons" | "missing" | "riskScore"> };
 
 export const LIMIT_MESSAGE = "You've used your 20 checks for this hour. Your text is still here, so try again later.";
 
@@ -35,9 +35,9 @@ export async function submitPost(student: Client, admin: Client, studentId: stri
   if (!saved) return { kind: "failed", message: "We couldn't find that post." };
 
   try {
-    const { check, status } = await runPostCheck(admin, saved.id);
+    const { check, status, hiddenForGood } = await runPostCheck(admin, saved.id);
     const { result, reasons, missing, riskScore } = check;
-    return { kind: "checked", postId: saved.id, status, check: { result, reasons, missing, riskScore } };
+    return { kind: "checked", postId: saved.id, status, hiddenForGood, check: { result, reasons, missing, riskScore } };
   } catch (problem) {
     console.error("Post check failed", saved.id, problem);
     return { kind: "failed", message: "Your post is saved, but the check didn't finish. Please try again.", postId: saved.id };

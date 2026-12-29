@@ -10,7 +10,7 @@ export async function Header() {
         <Link href="/" className="mr-auto py-2 text-lg font-bold tracking-tight">
           Intern<span className="text-brand">Check</span>
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-4 text-sm font-medium">
+        <nav aria-label="Main" className="flex items-center gap-x-4 text-sm font-medium">
           <Link href="/internships" className="py-2.5 hover:text-brand">
             Internships
           </Link>
@@ -20,6 +20,11 @@ export async function Header() {
           <Link href="/check" className="py-2.5 hover:text-brand">
             Check
           </Link>
+          {student && (
+            <Link href="/my-posts" className="py-2.5 hover:text-brand">
+              My posts
+            </Link>
+          )}
           {student ? (
             <SignOutButton name={student.name} />
           ) : (

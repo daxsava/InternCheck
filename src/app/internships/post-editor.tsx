@@ -8,7 +8,7 @@ import type { Result } from "@/lib/detector/labels";
 import { fieldsFromText, fillEmpty } from "@/lib/posts/from-screenshot";
 import { EMPTY_POST, FIELDS, MODES, type PostForm } from "@/lib/posts/schema";
 import type { SubmitOutcome } from "@/lib/posts/submit";
-import { checkAndPost } from "../actions";
+import { checkAndPost } from "./actions";
 
 type Checked = Extract<SubmitOutcome, { kind: "checked" }>;
 type Errors = Partial<Record<keyof PostForm, string[]>>;
@@ -20,14 +20,20 @@ const WHAT_NEXT: Record<Result, string> = {
   GOOD_TO_GO: "Your post is on the board.",
 };
 
+function whatNext({ status, hiddenForGood, check }: Checked): string {
+  if (hiddenForGood) return "Students reported this post in two separate rounds, so it can't go back on the board.";
+  if (status === "hidden") return "This post is still hidden after student reports. Correct what was wrong below, then check again.";
+  return WHAT_NEXT[check.result];
+}
+
 const NAMES: Record<keyof PostForm, string> = {
   company: "company", role: "role", description: "description", field: "field", mode: "mode", location: "location", pay: "pay", stipend: "stipend",
   deadline: "deadline", contact: "contact", applicationLink: "application link", chargesFee: "charges", feeAmount: "amount", feeReason: "reason",
 };
 
-export function PostEditor({ today }: { today: string }) {
-  const [form, setForm] = useState<PostForm>(EMPTY_POST);
-  const [postId, setPostId] = useState<string>();
+export function PostEditor({ today, saved }: { today: string; saved?: { id: string; form: PostForm } }) {
+  const [form, setForm] = useState<PostForm>(saved?.form ?? EMPTY_POST);
+  const [postId, setPostId] = useState(saved?.id);
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
   const [checked, setChecked] = useState<Checked>();
@@ -77,7 +83,7 @@ export function PostEditor({ today }: { today: string }) {
   const live = checked?.status === "live";
   const summary = checked && (
     <CheckSummary check={checked.check} headingRef={resultHeading}>
-      <p className="mt-3 font-medium">{checked.status === "hidden" ? "This post was hidden after two rounds of student reports, so it can't go back on the board." : WHAT_NEXT[checked.check.result]}</p>
+      <p className="mt-3 font-medium">{whatNext(checked)}</p>
       {live && (
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href={`/internships/${checked.postId}`} className="button">
@@ -87,6 +93,15 @@ export function PostEditor({ today }: { today: string }) {
             Go to the board
           </Link>
         </div>
+      )}
+      {!live && (
+        <p className="mt-3">
+          It&apos;s saved in{" "}
+          <Link href="/my-posts" className="font-semibold underline">
+            My posts
+          </Link>
+          .
+        </p>
       )}
     </CheckSummary>
   );
@@ -186,7 +201,7 @@ export function PostEditor({ today }: { today: string }) {
 
         <div role="alert">{message && <p className="rounded-lg bg-danger-soft p-4 text-danger">{message}</p>}</div>
         <button className="button w-full sm:w-auto" disabled={pending}>
-          {pending ? "Checking…" : checked ? "Check again" : "Check and post"}
+          {pending ? "Checking…" : checked || saved ? "Check again" : "Check and post"}
         </button>
       </form>
     </div>

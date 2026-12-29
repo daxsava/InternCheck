@@ -152,6 +152,9 @@ describe("reports", () => {
   it("a second round of three reports hides a post for good", async () => {
     const id = await livePost(poster);
     await Promise.all([a, b, c].map((student) => report(student, id)));
+    expect((await runPostCheck(admin, id)).status).toBe("hidden");
+    expect((await poster.client.from("internships").update({ hidden_revision: null }).eq("id", id)).error?.code).toBe("42501");
+    await poster.client.from("internships").update({ location: "Near the riverfront" }).eq("id", id);
     expect((await runPostCheck(admin, id)).status).toBe("live");
     await a.client.from("post_reports").update({ type: "asked_for_money" }).eq("internship_id", id);
     expect((await read(id)).status).toBe("live");
