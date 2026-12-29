@@ -38,8 +38,8 @@ It makes mistakes, so it never calls anything safe. See [Test results](#test-res
 | Result | When | What happens to a post |
 |---|---|---|
 | Scam detected | A strong danger sign, such as asking for an OTP, or a very high risk score | Blocked, with reasons |
-| Can't say yet | Too little text, or key details are missing | Held; the student sees what is missing |
-| Might be a scam | A warning sign, such as any fee, or a medium risk score | Held until corrected |
+| Can't say yet | Too little text, or key details are missing. In the checker, also a medium risk score with no other sign | Held; the student sees what is missing |
+| Might be a scam | A warning sign, such as any fee. For posts, also a medium risk score | Held until corrected |
 | No scam signs found | No danger or warning signs, a low score and all key details | Goes on the board |
 
 ## How it works

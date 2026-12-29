@@ -59,8 +59,11 @@ function missingDetails(post: PostInput): string[] {
 const isTooShort = (scored: ModelScore) => scored.wordCount < MIN_WORDS;
 const isReadable = (scored: ModelScore) => !isTooShort(scored) && scored.knownShare >= THRESHOLDS.minKnownShare;
 
-/** Uses the highest readable score among the texts. A post has one text. */
-function decide(modelTexts: string[], hits: RuleHit[], missing: string[], shortTextHint: string): CheckResult {
+/**
+ * Uses the highest readable score among the texts. A post has one text.
+ * With `lookFor`, a medium score with no other sign gives "Can't say yet" and lists these things to look for.
+ */
+function decide(modelTexts: string[], hits: RuleHit[], missing: string[], shortTextHint: string, lookFor: string[] = []): CheckResult {
   const all = modelTexts.map(scoreText);
   const scored = all.filter(isReadable).sort((a, b) => b.score - a.score)[0] ?? all.at(-1)!;
   const readable = isReadable(scored);
@@ -78,6 +81,8 @@ function decide(modelTexts: string[], hits: RuleHit[], missing: string[], shortT
   const medium = score !== null && !high && score >= THRESHOLDS.low;
   if (high) reasons.unshift({ id: "model_high", severity: "strong", reason: `The wording is very close to known scam ads${like}` });
   if (medium) reasons.push({ id: "model_medium", severity: "warning", reason: `Some of the wording is common in scam ads${like}` });
+
+  if (medium && hits.length === 0) needs.push(...lookFor);
 
   let result: Result;
   if (high || hits.some((hit) => hit.severity === "strong")) result = "SCAM";
@@ -115,5 +120,12 @@ export function checkMessages(messages: string[], campusMatches: CampusMatch[] =
   for (const texts of stages.slice(0, -1).reverse()) {
     for (const hit of runRules({ texts, links })) if (!hits.some(({ id }) => id === hit.id)) hits.push(hit);
   }
-  return decide(stages.map((texts) => texts.join("\n")), hits, [], "More of the message, or the full conversation");
+  // The model learned from job ads, so ordinary emails often score in the middle. That alone is not a warning.
+  const { email, url } = scanIdentifiers(messages.join("\n")).found;
+  const lookFor = [
+    ...(email.length === 0 ? ["The sender's email address, from the top of the email"] : []),
+    ...(url.length === 0 ? ["The full address of any link or button"] : []),
+    "What they ask for next. Add it if they mention money, an OTP or documents",
+  ];
+  return decide(stages.map((texts) => texts.join("\n")), hits, [], "More of the message, or the full conversation", lookFor);
 }

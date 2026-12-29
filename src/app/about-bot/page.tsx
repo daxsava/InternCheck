@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "About the bot" };
 const RESULTS: { result: Result; meaning: string }[] = [
   { result: "SCAM", meaning: "It has a strong danger sign, such as asking for an OTP, or its wording is very close to known scam ads. The post is blocked." },
   { result: "MIGHT_BE_SCAM", meaning: "It has a warning sign, such as any fee. The post is held until the student corrects it." },
-  { result: "CANT_SAY", meaning: "There is too little to go on. The bot lists what's missing." },
+  { result: "CANT_SAY", meaning: "There is too little to go on, or only the wording of a message looks unusual. The bot lists what to add or look for." },
   { result: "GOOD_TO_GO", meaning: "Nothing was found and the key details are there. The post goes on the board. This is not a guarantee." },
 ];
 
