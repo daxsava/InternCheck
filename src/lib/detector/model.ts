@@ -11,7 +11,7 @@ export const THRESHOLDS = model.thresholds;
 
 /** Too common to explain anything to a student. */
 const DULL = new Set(
-  "a an and are as at be by for from has have in into is it its of on or other our that the their them they this to us was we were will with you your can must also all any more who what when".split(" "),
+  "a an and are as at be by for from has have in into is it its of on or other our that the their them they this to us was we were will with you your can must also all any more who what when no not if so".split(" "),
 );
 
 export interface ModelScore {

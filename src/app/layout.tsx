@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Header } from "@/components/header";
 import "./globals.css";
 
@@ -19,7 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <footer className="border-t border-line px-4 py-6 text-center text-sm text-muted">
-          A student project. Never pay to get an internship.
+          <p>A student project. Never pay to get an internship.</p>
+          <Link href="/about-bot" className="inline-block py-2 font-medium text-brand underline">
+            About the bot
+          </Link>
         </footer>
       </body>
     </html>

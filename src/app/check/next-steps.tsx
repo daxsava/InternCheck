@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const link = (href: string, text: string) => (
-  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="font-semibold text-brand underline">
+  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="inline-block py-1 font-semibold text-brand underline">
     {text}
   </a>
 );
