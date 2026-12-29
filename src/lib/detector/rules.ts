@@ -139,6 +139,8 @@ function isAskingStudentToPay(segment: Segment, start: number, end: number): boo
   // "Pay ₹10,000 per month" states a stipend, unless a fee is named.
   const namesFee = /\b(?:fees?|charges|deposit)\b/.test(match);
   if (/tokmoney$/.test(match) && !namesFee && /^\s*(?:-\s*tokmoney\s*)?(?:\/|per\b|a\b|an\b|each\b|every\b)?\s*(?:months?|monthly|weeks?|weekly|days?|daily|hours?|hourly|hr|pm|p\/m|stipend|salary)\b/.test(after)) return false;
+  // "CTC (Post Internship): ₹12 LPA" and "Placement: ₹6 LPA" state what the student earns.
+  if (/^(?:internship|placement)\s*(?::|=|is|are|of|worth)?\s*(?:only\s+)?tokmoney$/.test(match)) return false;
   if (!namesFee && /^\s*(?:stipend|allowance|bonus|support|reimbursement|budget|period|phase|provided)\b/.test(after)) return false;
   // "Internship payment", "security amount" with no request is too vague to use.
   if (/\b(?:payment|cost|amount|money)$/.test(match) && !/^(?:make|send|pay)\b/.test(match) && !/tokmoney|tokupi|\b(?:pay|send|required|mandatory|needed|must|first|refundable|caution|security|advance|upfront)\b/.test(segment.text)) return false;

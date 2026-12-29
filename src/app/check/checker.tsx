@@ -90,7 +90,7 @@ function Conversation({ studentId }: { studentId: string }) {
           <li key={i} className="space-y-3">
             <div className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-brand px-5 py-4 text-white">
               <p className="text-sm font-medium text-white/85">Message {i + 1}</p>
-              <p className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
+              <p tabIndex={0} className="max-h-60 overflow-y-auto whitespace-pre-line break-words">{turn.text}</p>
             </div>
             {turn !== latest && <ResultLabel result={turn.outcome.check.result} />}
           </li>
