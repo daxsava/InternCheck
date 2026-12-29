@@ -116,7 +116,7 @@ Show the reasons first. Call the number a "risk score", not a probability.
 ## 4. Pages
 
 1. **`/` Landing:** the pitch, how it works in 3 steps, and buttons for the board and the checker.
-2. **`/login`:** sign up and sign in.
+2. **`/login`:** "Continue with Google" for students, and a password form for the demo accounts.
 3. **`/internships` Board:** cards with role, company, stipend, mode, location, deadline, who posted it and the check label. Include search and filters for mode, paid or unpaid, and field.
 4. **`/internships/new` Post:** the form for company, role, description, field, mode, location, stipend, deadline, contact and application link. An optional screenshot upload uses OCR to fill in what it can, and the student confirms the text. "Check and post" shows the result with reasons, and lets the student correct the form without losing anything.
    - **Required question:** "Does this company charge anything at any stage?" with the answers **No**, **Yes** and **Not sure**. Nothing is selected by default.
@@ -173,7 +173,7 @@ Create SQL migrations in `supabase/migrations/`:
 - Keep the Supabase service key on the server. Put secrets in `.env.local`, never commit them, and provide `.env.example`.
 - Process screenshots in the browser only. Do not upload or store them. Remind students to hide OTPs and account numbers.
 
-**Login:** email and password through Supabase, limited on the server to the domains in `ALLOWED_EMAIL_DOMAINS`. Ask me for the exact PDEU email domain and don't guess it. Keep email confirmation on for real users. Create the demo users already confirmed, through the seed script.
+**Login:** students sign in with Google through Supabase, limited on the server and in the database to the domains in `ALLOWED_EMAIL_DOMAINS` (`sot.pdpu.ac.in`). Only the demo users have passwords. Create them already confirmed, through the seed script.
 
 ## 7. Demo data
 

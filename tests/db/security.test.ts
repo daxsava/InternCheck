@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_POSTS } from "../../scripts/demo-posts";
+import { parseDomains } from "../../src/lib/auth-rules";
 import { runPostCheck } from "../../src/lib/run-check";
 import { type Student, admin, anon, newStudent, removeStudents } from "./helpers";
 
@@ -181,6 +182,14 @@ describe("accounts and limits", () => {
     const { error, data } = await anon.auth.signUp({ email: `x-${randomUUID()}@gmail.com`, password: randomUUID() });
     expect(error).not.toBeNull();
     expect(data.user).toBeNull();
+  });
+  it("lets in college accounts and refuses the rest, however the account is made", async () => {
+    const [college] = parseDomains(process.env.ALLOWED_EMAIL_DOMAINS);
+    const make = (domain: string) => admin.auth.admin.createUser({ email: `test-${randomUUID()}@${domain}`, email_confirm: true, user_metadata: { name: "Test Student" } });
+    const allowed = await make(college!);
+    expect(allowed.error).toBeNull();
+    await admin.auth.admin.deleteUser(allowed.data.user!.id);
+    for (const domain of ["gmail.com", `${college}.evil.example`, `sub.${college}`]) expect((await make(domain)).error, domain).not.toBeNull();
   });
   it("students cannot mark themselves as demo accounts", async () => {
     const email = `x-${randomUUID()}@gmail.com`;

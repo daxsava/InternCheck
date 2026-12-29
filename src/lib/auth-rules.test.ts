@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasAllowedDomain, parseDomains, safeNextPath, signUpSchema } from "./auth-rules";
+import { googleOptions, hasAllowedDomain, parseDomains, safeNextPath, signInSchema } from "./auth-rules";
 
 describe("email domains", () => {
   const domains = parseDomains(" College.example, @students.example ,,");
@@ -18,10 +18,13 @@ describe("page to open after sign-in", () => {
   );
 });
 
-it("checks the sign-up form", () => {
-  const good = { name: "Asha Rao", email: " Asha@College.example ", password: "longenough", branch: "Other", year: "2" };
-  expect(signUpSchema.parse(good).email).toBe("asha@college.example");
-  for (const bad of [{ name: " " }, { email: "nope" }, { password: "short" }, { branch: "Magic" }, { year: "9" }]) {
-    expect(signUpSchema.safeParse({ ...good, ...bad }).success).toBe(false);
-  }
+it("asks Google for college accounts only when there is one domain", () => {
+  expect(googleOptions(["college.example"])).toEqual({ prompt: "select_account", hd: "college.example" });
+  expect(googleOptions(["a.example", "b.example"])).toEqual({ prompt: "select_account" });
+});
+
+it("checks the demo sign-in form", () => {
+  expect(signInSchema.parse({ email: " Asha@College.example ", password: "x" }).email).toBe("asha@college.example");
+  expect(signInSchema.safeParse({ email: "nope", password: "x" }).success).toBe(false);
+  expect(signInSchema.safeParse({ email: "a@college.example", password: "" }).success).toBe(false);
 });

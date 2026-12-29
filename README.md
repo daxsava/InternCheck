@@ -120,7 +120,8 @@ Fill in `.env.local` using the table below. Don't commit this file.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` from step 4 |
 | `SUPABASE_SECRET_KEY` | `SECRET_KEY` from step 4. Server only: it bypasses every access rule |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
-| `ALLOWED_EMAIL_DOMAINS` | Email domains that may sign up, separated by commas. Use `students.example` to try it locally |
+| `ALLOWED_EMAIL_DOMAINS` | Google accounts on these domains may sign in, separated by commas. We use `sot.pdpu.ac.in` |
+| `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` | Optional. Needed only for "Continue with Google": see [Google sign-in](#google-sign-in) |
 | `DEMO_PASSWORD` | A password you choose for the demo accounts, at least 8 characters |
 
 **5. Add the demo data.** Run this again whenever you change `ALLOWED_EMAIL_DOMAINS`.
@@ -137,7 +138,17 @@ npm run dev
 
 Open <http://localhost:3000> and sign in as `aarav.mehta@students.example` with your `DEMO_PASSWORD`.
 
-If you sign up with a new account, no real email is sent locally. The confirmation email appears at <http://localhost:54324>.
+Choose **Use a demo account** on the sign-in page. It works without any Google setup.
+
+### Google sign-in
+
+Students sign in with their college Google account. The website and the database both refuse accounts from any domain that isn't in `ALLOWED_EMAIL_DOMAINS`.
+
+1. In [Google Cloud](https://console.cloud.google.com/), create a project and set up its OAuth consent screen as an **External** app.
+2. Create an OAuth client ID of type **Web application**, with this authorised redirect URI: `http://127.0.0.1:54321/auth/v1/callback`
+3. Put the client ID and secret in `.env.local`, then run `npm run db:stop` and `npm run db:start`.
+
+When hosted, add `https://<project-ref>.supabase.co/auth/v1/callback` as a second redirect URI. Enter the ID and secret in Supabase under **Authentication > Sign In / Providers > Google**, and add `https://<your-site>/auth/callback` to Supabase's redirect URLs. Publish the Google app, because in testing mode only the test users you list can sign in.
 
 ### Other commands
 

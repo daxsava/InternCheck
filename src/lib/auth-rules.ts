@@ -1,10 +1,7 @@
 import { z } from "zod";
 
-export const BRANCHES = [
-  "Computer Engineering", "Information Technology", "Electronics and Communication", "Electrical Engineering",
-  "Mechanical Engineering", "Civil Engineering", "Chemical Engineering", "Petroleum Engineering",
-  "Business Administration", "Liberal Studies", "Other",
-] as const;
+/** Remembers which page to open while the student is away at Google. */
+export const NEXT_PAGE_COOKIE = "after-sign-in";
 
 export function parseDomains(value: string | undefined): string[] {
   return [...new Set((value ?? "").split(",").map((domain) => domain.trim().toLowerCase().replace(/^@/, "")).filter(Boolean))];
@@ -21,17 +18,12 @@ export function safeNextPath(value: unknown): string {
   return value;
 }
 
-const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));
+/** Shows the account chooser, and only college accounts when there is one domain. A convenience: the real check comes after. */
+export function googleOptions(domains: string[]): Record<string, string> {
+  return { prompt: "select_account", ...(domains.length === 1 ? { hd: domains[0]! } : {}) };
+}
 
 export const signInSchema = z.object({
-  email,
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
   password: z.string().min(1, "Enter your password.").max(72),
-});
-
-export const signUpSchema = z.object({
-  name: z.string().trim().min(2, "Enter your full name.").max(80, "Use 80 characters or fewer."),
-  email,
-  password: z.string().min(8, "Use at least 8 characters.").max(72, "Use 72 characters or fewer."),
-  branch: z.enum(BRANCHES, "Choose your branch."),
-  year: z.enum(["1", "2", "3", "4", "5"], "Choose your year."),
 });
