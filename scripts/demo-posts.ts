@@ -5,6 +5,7 @@ import type { PostInput, Result } from "../src/lib/detector/decide";
 export interface DemoPost extends PostInput {
   posterEmail: string;
   field: string;
+  feeAmount?: number;
   mode: "remote" | "onsite" | "hybrid" | null;
   location: string;
   /** What the brief expects. Used in tests and seed output only, never to set a result. */
@@ -113,6 +114,7 @@ export const DEMO_POSTS: DemoPost[] = [
     contact: "",
     applicationLink: "https://quickhire.example/start",
     chargesFee: "yes",
+    feeAmount: 999,
     feeReason: "₹999 registration",
     description:
       "Data entry interns needed for simple online work from home. Earn ₹30,000 a week with only two hours of typing per day. No experience and no interview needed, everyone who registers gets selected. To activate your work ID, pay ₹999 today to quickhire.demo@examplebank and send us the payment screenshot. Only 5 seats are left and the offer closes tonight. Your first weekly payment will reach your bank account within seven days of joining.",
@@ -144,6 +146,7 @@ export const DEMO_POSTS: DemoPost[] = [
     contact: "team@skillbridge.example",
     applicationLink: "https://skillbridge.example/marketing",
     chargesFee: "yes",
+    feeAmount: 1500,
     feeReason: "₹1,500 training kit",
     description:
       "SkillBridge Works runs weekend workshops for college students. Our marketing intern will plan social media posts, write emails to colleges and help at two online events each month. The internship is remote and lasts three months, with a weekly call with the marketing lead. Every intern has to buy a ₹1,500 training kit before the first week, which includes a workbook and recorded lessons. Selection is through a short interview about your interest in marketing.",
