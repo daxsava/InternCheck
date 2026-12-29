@@ -23,11 +23,12 @@ const TLDS =
   "com|in|org|net|co|io|edu|gov|ai|app|dev|xyz|site|online|top|info|link|live|club|shop|store|tech|work|jobs|careers|website|space|icu|buzz|me|ly|gl|gd|to|cc|biz|us|uk|example";
 
 // Lengths are capped so that long junk text cannot slow the patterns down.
-const URL_WITH_SCHEME = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+// Square brackets end a link, so that "[https://a.in](https://a.in)" is not read as one long address.
+const URL_WITH_SCHEME = /\b(?:https?:\/\/|www\.)[^\s<>"'[\]]+/gi;
 const EMAIL = /[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){0,4}\.[a-z]{2,24}/gi;
 const KNOWN_UPI = new RegExp(`[a-z0-9][a-z0-9._-]{0,64}\\s?@\\s?(?:${KNOWN_UPI_HANDLES})(?![a-z0-9-])(?!\\.(?:${TLDS})\\b)`, "gi");
 const ANY_UPI = /[a-z0-9][a-z0-9._-]{0,64}@[a-z][a-z0-9]{1,63}(?![a-z0-9-])(?!\.[a-z0-9])/gi;
-const BARE_URL = new RegExp(`\\b(?:[a-z0-9-]{1,63}\\.){1,5}(?:${TLDS})\\b(?:\\/[^\\s<>"']*)?`, "gi");
+const BARE_URL = new RegExp(`\\b(?:[a-z0-9-]{1,63}\\.){1,5}(?:${TLDS})\\b(?:\\/[^\\s<>"'[\\]]*)?`, "gi");
 const PHONE = /(?<![\d.])(?:\+?91[\s-]?|0)?[6-9](?:\d{9}|\d{4}[\s-]\d{5}|\d{2}[\s-]\d{3}[\s-]\d{4})(?!\d)/g;
 
 /** NFKC, straight quotes, no invisible characters. Keeps case and line breaks. */

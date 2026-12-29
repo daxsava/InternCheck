@@ -203,7 +203,7 @@ Each student gets 20 checks an hour. To restore the demo posts afterwards, run `
 
 **Two choices worth knowing.** We left out subject words such as "petroleum" and "engineering", because the model was holding back genuine ads in those fields. We also left out the company profile column, because it would have made the results look better than they are on our site.
 
-**Rules.** The rules cover fees, OTP requests, pressure, unrealistic pay, imitation links, reported UPI IDs and payment requests after an offer. They understand "no registration fee" and common Hinglish such as "fees bharo".
+**Rules.** The rules cover fees, OTP requests, pressure, unrealistic pay, imitation links and sender addresses, requests for Aadhaar or PAN, reported UPI IDs and payment requests after an offer. They understand "no registration fee" and common Hinglish such as "fees bharo".
 
 To train it again, download EMSCAD and save it as `data/raw/emscad/fake_job_postings.csv`. Python 3.12 or newer is needed.
 
