@@ -49,8 +49,12 @@ describe("conversations", () => {
     expect(result.result).toBe("SCAM");
     expect(result.reasons[0]?.reason).toContain("reported by 4 students");
   });
-  it.each([[[]], [["  "]], ["text"], [null], [["a".repeat(5001)]], [Array(16).fill("hi")], [Array(5).fill("a".repeat(4500))]])("refuses bad input %#", async (input) => {
+  it.each([[[]], [["  "]], ["text"], [null], [["a".repeat(20_001)]], [Array(16).fill("hi")], [Array(3).fill("a".repeat(15_000))]])("refuses bad input %#", async (input) => {
     expect((await checkConversation(me.client, admin, me.id, input)).kind).toBe("failed");
+  });
+  it("reads a long offer letter to the end", async () => {
+    const letter = `${`${HELLO}\n`.repeat(200).slice(0, 15_000)}\n${DEPOSIT}\n${UPI}`;
+    expect((await check(me, [letter])).check.result).toBe("SCAM");
   });
   it("stops after 20 checks in an hour", async () => {
     const student = await newStudent();
