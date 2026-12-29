@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkMessages, checkPost } from "./decide";
 
 const GENUINE =
-  "Hi Jay,\n\nYou're just one step away from moving forward with the Competitive Coder role. You can review the role here.\n\nThe next step is a brief, conversational AI interview where we get to know your experience, skills, and fit for the role.";
+  "Hi Student,\n\nYou're just one step away from moving forward with the Competitive Coder role. You can review the role here.\n\nThe next step is a brief, conversational AI interview where we get to know your experience, skills, and fit for the role.";
 
 describe("messages where only the wording looks like a scam ad", () => {
   it("are not called a scam, and are not cleared either", () => {
