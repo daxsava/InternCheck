@@ -1,0 +1,28 @@
+# Raw data and anything that may hold personal details
+data/raw/
+*.zip
+Screenshot *.png
+WhatsApp Image *
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+.DS_Store

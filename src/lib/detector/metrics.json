@@ -1,0 +1,80 @@
+{
+  "version": "emscad-2026-12-29",
+  "dataset": {
+    "raw_rows": 17880,
+    "raw_scam": 866,
+    "empty": 0,
+    "too_short": 7,
+    "exact_duplicates": 2064,
+    "conflicting_rows": 21,
+    "near_duplicates": 2912,
+    "rows": 12876,
+    "scam": 549
+  },
+  "thresholds": {
+    "low": 0.3639,
+    "high": 0.9444,
+    "minKnownShare": 0.64
+  },
+  "strength": 1,
+  "splits": {
+    "train": {
+      "rows": 9013,
+      "scam": 384
+    },
+    "validation": {
+      "rows": 1931,
+      "scam": 82
+    },
+    "test": {
+      "rows": 1932,
+      "scam": 83
+    }
+  },
+  "test": {
+    "full": {
+      "low": {
+        "precision": 0.3004694835680751,
+        "recall": 0.7710843373493976,
+        "f1": 0.43243243243243246,
+        "tn": 1700,
+        "fp": 149,
+        "fn": 19,
+        "tp": 64
+      },
+      "high": {
+        "precision": 1.0,
+        "recall": 0.10843373493975904,
+        "f1": 0.1956521739130435,
+        "tn": 1849,
+        "fp": 0,
+        "fn": 74,
+        "tp": 9
+      },
+      "averagePrecision": 0.6118758061985814,
+      "rocAuc": 0.9153107834257528
+    },
+    "short": {
+      "low": {
+        "precision": 0.2675438596491228,
+        "recall": 0.7349397590361446,
+        "f1": 0.39228295819935693,
+        "tn": 1682,
+        "fp": 167,
+        "fn": 22,
+        "tp": 61
+      },
+      "high": {
+        "precision": 0.9285714285714286,
+        "recall": 0.1566265060240964,
+        "f1": 0.26804123711340205,
+        "tn": 1848,
+        "fp": 1,
+        "fn": 70,
+        "tp": 13
+      },
+      "averagePrecision": 0.5943106906034569,
+      "rocAuc": 0.8997439188880998
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "_comment": "Shared by ml/clean.py and src/lib/detector/clean.ts. Applied in order after NFKC and lowercasing. Use only syntax that means the same in Python and JavaScript: no \\b, \\w, \\d or \\s.",
+  "replacements": [
+    [
+      "[\\u200b-\\u200f\\u2060\\ufeff\\u00ad'\\u2018\\u2019\\u02bc`]",
+      ""
+    ],
+    [
+      "[\\u0000-\\u0020\\u0085\\u00a0\\u1680\\u2028\\u2029]+",
+      " "
+    ],
+    [
+      "#url_[a-z0-9]{1,80}#?",
+      " tokurl "
+    ],
+    [
+      "#email_[a-z0-9]{1,80}#?",
+      " tokemail "
+    ],
+    [
+      "#phone_[a-z0-9]{1,80}#?",
+      " tokphone "
+    ],
+    [
+      "(?:https?://|www\\.)[^ <>\"]{1,300}",
+      " tokurl "
+    ],
+    [
+      "[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(?:\\.[a-z0-9-]{1,63}){0,4}\\.[a-z]{2,24}",
+      " tokemail "
+    ],
+    [
+      "[a-z0-9][a-z0-9._-]{0,64}@[a-z][a-z0-9]{1,63}",
+      " tokupi "
+    ],
+    [
+      "(?<![a-z0-9])(?:[a-z0-9-]{1,63}\\.){1,5}(?:com|in|org|net|co|io|edu|gov|ai|app|dev|xyz|site|online|top|info|link|live|club|shop|store|tech|work|jobs|website|space|icu|buzz|me|ly|gl|gd|to|cc|biz|us|uk|example)(?![a-z0-9])(?:/[^ <>\"]{0,300})?",
+      " tokurl "
+    ],
+    [
+      "(?:\u20b9|\\$|\u20ac|\u00a3|(?<![a-z0-9])(?:rs\\.?|inr|usd|rupees)) ?[0-9][0-9,]{0,14}(?:\\.[0-9]{1,2})?(?: ?(?:k|lakhs?|lacs?|lpa|crores?|cr|million)(?![a-z0-9]))?(?: ?/-)?",
+      " tokmoney "
+    ],
+    [
+      "(?<![a-z0-9])[0-9][0-9,]{0,14}(?:\\.[0-9]{1,2})? ?(?:rupees?|rupaye|rupay|rs|inr|lakhs?|lacs?|lpa|dollars|usd)(?![a-z0-9])",
+      " tokmoney "
+    ],
+    [
+      "(?<![a-z0-9])[0-9][0-9,]{0,14}(?:\\.[0-9]{1,2})? ?/-",
+      " tokmoney "
+    ],
+    [
+      "(?<![0-9])(?:\\+?91[ -]?|0)?[6-9](?:[0-9]{9}|[0-9]{4}[ -][0-9]{5}|[0-9]{2}[ -][0-9]{3}[ -][0-9]{4})(?![0-9])",
+      " tokphone "
+    ],
+    [
+      "(?<![0-9])\\(?[0-9]{3}\\)?[ .-][0-9]{3}[ .-][0-9]{4}(?![0-9])",
+      " tokphone "
+    ],
+    [
+      "(?<![0-9])[0-9][0-9 -]{4,30}[0-9](?![0-9])",
+      " toknum "
+    ],
+    [
+      " +",
+      " "
+    ]
+  ],
+  "token": "[a-z\u00df-\u024f\u0900-\u097f\u0a80-\u0aff][a-z0-9\u00df-\u024f\u0900-\u097f\u0a80-\u0aff]+"
+}
